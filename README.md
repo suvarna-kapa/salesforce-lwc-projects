@@ -1,18 +1,74 @@
-# Salesforce DX Project: Next Steps
+# Salesforce LWC Projects
 
-Now that you’ve created a Salesforce DX project, what’s next? Here are some documentation resources to get you started.
+Custom Lightning Web Components built on Salesforce Platform by **Kapa Suvarna**
 
-## How Do You Plan to Deploy Your Changes?
+---
 
-Do you want to deploy a set of changes, or create a self-contained application? Choose a [development model](https://developer.salesforce.com/tools/vscode/en/user-guide/development-models).
+## 📅 Project 1: Full Calendar – POC
 
-## Configure Your Salesforce DX Project
+### About
+A reusable Full Calendar LWC component that delivers a Salesforce-like scheduling experience across any page or record.
 
-The `sfdx-project.json` file contains useful configuration information for your project. See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm) in the _Salesforce DX Developer Guide_ for details about this file.
+### Key Features
+- ✅ Supports both **Tasks and Events** (unlike Salesforce standard calendar which supports Events only)
+- ✅ **Timezone-based** event and task creation
+- ✅ **Multi-user and multi-object** calendar visibility
+- ✅ **Record-level integration** — displays related events and tasks directly on any record page
+- ✅ Interactive scheduling with drag, create, and view capabilities
 
-## Read All About It
+### Tech Stack
+`LWC` `Apex` `SOQL` `FullCalendar.js v3` `Salesforce Static Resources`
 
-- [Salesforce Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-- [Salesforce CLI Setup Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_intro.htm)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference.htm)
+
+
+---
+
+## 🛠️ Project 2: Mass Data Tool – POC
+
+### About
+A custom bulk data management tool that combines Insert and Update functionalities in a single interactive interface — eliminating the need for external tools like spreadsheets or Data Loader for common operations.
+
+### Key Features
+- ✅ **Mass Insert** — Create multiple records directly in an interactive table with row duplication support
+- ✅ **Mass Update** — Inline query and edit records with synchronous and asynchronous (batch) execution modes
+- ✅ **Single unified interface** — Parent component controls Insert/Update flow via dropdown
+- ✅ **Audit logging** — Tracks all update operations with execution details
+- ✅ **Apex Batch support** — Handles large data volumes asynchronously
+
+### Architecture
+```
+dataToolParent (Parent)
+├── massInsert (Child) — handles bulk record creation
+└── dataTool (Child) — handles bulk record updates
+```
+
+### Tech Stack
+`LWC` `Apex` `Apex Batch` `SOQL` `Parent-Child Component Architecture`
+
+
+
+---
+
+## 📋 Project 3: Dynamic Task & Event Detail Pages
+
+### About
+Custom LWC replicas of Salesforce standard Task Detail and Event Detail pages with enhanced UI and additional functionality.
+
+### Key Features
+- ✅ Replicates Salesforce standard Task Detail page with custom enhancements
+- ✅ Replicates Salesforce standard Event Detail page
+- ✅ Parent-child LWC architecture with dynamic field rendering
+- ✅ Lookup components for related records
+
+### Tech Stack
+`LWC` `Apex` `Dynamic Forms` `Parent-Child Components`
+
+---
+
+## 👨‍💻 About the Developer
+
+**Kapa Suvarna** — Salesforce Developer  
+📧 suvarnakapa17@gmail.com  
+📍 Hyderabad, Telangana
+
+All components are self-initiated and independently built on a Salesforce Developer Org.
