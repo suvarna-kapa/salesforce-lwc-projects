@@ -1,0 +1,129 @@
+<template>
+    <div class="bot-container">
+
+        <!-- Launcher Button -->
+        <div class="chat-launcher" onclick={toggleChat}>
+            <template if:true={isChatOpen}>
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </template>
+            <template if:false={isChatOpen}>
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            </template>
+        </div>
+
+        <!-- Chat Window -->
+        <template if:true={isChatOpen}>
+            <div class="chat-window">
+
+                <!-- Header -->
+                <div class="chat-header">
+                    <div class="header-avatar">✨</div>
+                    <div class="header-info">
+                        <div class="header-name">AI Assistant</div>
+                        <div class="header-status">
+                            <span class="status-dot"></span>
+                            Active now
+                        </div>
+                    </div>
+                    <div class="header-close" onclick={toggleChat}>
+                        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div class="chat-messages">
+                    <template for:each={messages} for:item="msg">
+                        <div key={msg.id} class={msg.rowClass}>
+                            <template if:true={msg.isBot}>
+                                <div class="bot-avatar">✨</div>
+                            </template>
+                            <div class={msg.colClass}>
+                                <div class={msg.bubbleClass}>{msg.text}</div>
+                                <div class={msg.timeClass}>{msg.time}</div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Typing Indicator -->
+                    <template if:true={isTyping}>
+                        <div class="msg-row">
+                            <div class="bot-avatar">✨</div>
+                            <div class="typing-bubble">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Quick Actions -->
+                <template if:true={showQuickActions}>
+                    <div class="quick-actions">
+                        <button class="qbtn" onclick={handleQuickAction} data-action="faq">
+                            ❓ Ask Question
+                        </button>
+                        <button class="qbtn" onclick={handleQuickAction} data-action="createCase">
+                            📝 Create Case
+                        </button>
+                        <button class="qbtn" onclick={handleQuickAction} data-action="checkStatus">
+                            🔍 Check Status
+                        </button>
+                        <button class="qbtn" onclick={handleQuickAction} data-action="escalate">
+                            👤 Live Agent
+                        </button>
+                    </div>
+                </template>
+
+                <!-- Case Form -->
+                <template if:true={showCaseForm}>
+                    <div class="form-panel">
+                        <div class="form-title">Create a Support Case</div>
+                        <input type="email" placeholder="Your email *"
+                            value={caseEmail} onchange={handleEmailChange}
+                            class="form-input"/>
+                        <input type="text" placeholder="Subject *"
+                            value={caseSubject} onchange={handleSubjectChange}
+                            class="form-input"/>
+                        <textarea placeholder="Describe your issue..."
+    onchange={handleDescChange}
+                            class="form-input form-textarea"></textarea>
+                        <div class="form-btns">
+                            <button class="btn-primary" onclick={submitCase}>Submit Case</button>
+                            <button class="btn-secondary" onclick={cancelForm}>Cancel</button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Status Form -->
+                <template if:true={showStatusForm}>
+                    <div class="form-panel">
+                        <div class="form-title">Check Case Status</div>
+                        <input type="text" placeholder="Enter Case Number e.g. 00001234"
+                            value={caseNumberInput} onchange={handleCaseNumberChange}
+                            class="form-input"/>
+                        <div class="form-btns">
+                            <button class="btn-primary" onclick={submitStatusCheck}>Check Status</button>
+                            <button class="btn-secondary" onclick={cancelForm}>Cancel</button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Input Bar -->
+                <template if:false={showCaseForm}>
+                    <template if:false={showStatusForm}>
+                        <div class="input-bar">
+                            <input type="text" class="chat-input"
+                                placeholder="Type your message..."
+                                value={inputMessage}
+                                onchange={handleInputChange}
+                                onkeyup={handleKeyUp}/>
+                            <button class="send-btn" onclick={sendMessage} disabled={isSending}>
+                                <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+                            </button>
+                        </div>
+                    </template>
+                </template>
+
+            </div>
+        </template>
+    </div>
+</template>

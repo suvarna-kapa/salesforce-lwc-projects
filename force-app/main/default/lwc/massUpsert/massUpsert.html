@@ -1,0 +1,174 @@
+<template>
+    <div class="mu-wrapper">
+
+        <!-- ── Object + Match Key Row ── -->
+        <div class="mu-config-row">
+            <div class="mu-config-box">
+                <label class="mu-label">Object</label>
+                <lightning-combobox
+                    label=""
+                    value={selectedObject}
+                    placeholder="— Select Object —"
+                    options={objectOptions}
+                    onchange={handleObjectChange}>
+                </lightning-combobox>
+            </div>
+
+            <template if:true={selectedObject}>
+                <div class="mu-config-box">
+                    <label class="mu-label">Match Key (External ID)</label>
+                    <lightning-combobox
+                        label=""
+                        value={selectedMatchKey}
+                        placeholder="— Select Match Key —"
+                        options={matchKeyOptions}
+                        onchange={handleMatchKeyChange}>
+                    </lightning-combobox>
+                </div>
+            </template>
+        </div>
+
+        <!-- ── Field Selector ── -->
+        <template if:true={selectedObject}>
+            <div class="mu-section">
+                <label class="mu-label">Select Fields</label>
+                <div class="mu-field-pills">
+                    <template for:each={fieldOptions} for:item="field">
+                        <span
+                            key={field.value}
+                            class={field.pillClass}
+                            data-value={field.value}
+                            onclick={toggleField}>
+                            {field.label}
+                            <template if:true={field.selected}>
+                                <span class="mu-pill-check">✓</span>
+                            </template>
+                        </span>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- ── Paste Area ── -->
+        <template if:true={selectedObject}>
+            <div class="mu-section">
+                <label class="mu-label">Paste Tab / CSV Data</label>
+                <div class="mu-hint">
+                    💡 First row must be headers. Must include the <strong>Match Key</strong> column (<strong>{selectedMatchKey}</strong>) so Salesforce knows which records to match.
+                </div>
+                <lightning-textarea
+                    label=""
+                    value={pasteData}
+                    placeholder="Paste Excel / CSV data here (headers in first row)..."
+                    rows="6"
+                    onchange={handlePasteChange}>
+                </lightning-textarea>
+                <div class="mu-action-row">
+                    <lightning-button
+                        label="Load Data"
+                        icon-name="utility:upload"
+                        variant="brand"
+                        onclick={handleLoadData}>
+                    </lightning-button>
+                    <lightning-button
+                        label="Clear"
+                        icon-name="utility:clear"
+                        variant="neutral"
+                        onclick={handleClear}>
+                    </lightning-button>
+                </div>
+            </div>
+        </template>
+
+        <!-- ── Data Table ── -->
+        <template if:true={hasRows}>
+            <div class="mu-section">
+                <div class="mu-table-header">
+                    <span class="mu-label">Preview — {rowCount} row(s)</span>
+                    <lightning-button
+                        label="Upsert Records"
+                        icon-name="utility:sync"
+                        variant="success"
+                        disabled={isLoading}
+                        onclick={handleUpsert}>
+                    </lightning-button>
+                </div>
+
+                <!-- Spinner -->
+                <template if:true={isLoading}>
+                    <div class="mu-spinner-wrap">
+                        <lightning-spinner alternative-text="Upserting..." size="medium"></lightning-spinner>
+                        <p class="mu-spinner-text">Upserting records…</p>
+                    </div>
+                </template>
+
+                <!-- Table -->
+                <template if:false={isLoading}>
+                    <div class="mu-table-scroll">
+                        <table class="mu-table">
+                            <thead>
+                                <tr>
+                                    <th class="mu-th mu-th-status">Status</th>
+                                    <template for:each={tableColumns} for:item="col">
+                                        <th key={col} class={col.thClass}>{col.label}
+                                            <template if:true={col.isMatchKey}>
+                                                <span class="mu-key-badge">🔑</span>
+                                            </template>
+                                        </th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={tableRows} for:item="row">
+                                    <tr key={row._rowId} class={row.rowClass}>
+                                        <td class="mu-td mu-td-status">
+                                            <template if:true={row.statusCreated}>
+                                                <span class="mu-badge mu-badge-created">Created</span>
+                                            </template>
+                                            <template if:true={row.statusUpdated}>
+                                                <span class="mu-badge mu-badge-updated">Updated</span>
+                                            </template>
+                                            <template if:true={row.statusFailed}>
+                                                <span class="mu-badge mu-badge-failed" title={row.errorMsg}>Failed</span>
+                                            </template>
+                                            <template if:false={row.hasStatus}>
+                                                <span class="mu-badge mu-badge-pending">—</span>
+                                            </template>
+                                        </td>
+                                        <template for:each={row.cells} for:item="cell">
+                                            <td key={cell.key} class={cell.tdClass}>
+                                                <template if:true={cell.isMatchKey}>
+                                                    <span class="mu-key-cell">{cell.value}</span>
+                                                </template>
+                                                <template if:false={cell.isMatchKey}>
+                                                    <lightning-input
+                                                        label=""
+                                                        value={cell.value}
+                                                        variant="label-hidden"
+                                                        data-row={row._rowId}
+                                                        data-field={cell.field}
+                                                        onchange={handleCellChange}>
+                                                    </lightning-input>
+                                                </template>
+                                            </td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- ── Result Summary ── -->
+        <template if:true={showSummary}>
+            <div class="mu-summary">
+                <span class="mu-summary-item mu-summary-created">✅ Created: {createdCount}</span>
+                <span class="mu-summary-item mu-summary-updated">🔄 Updated: {updatedCount}</span>
+                <span class="mu-summary-item mu-summary-failed">❌ Failed: {failedCount}</span>
+            </div>
+        </template>
+
+    </div>
+</template>

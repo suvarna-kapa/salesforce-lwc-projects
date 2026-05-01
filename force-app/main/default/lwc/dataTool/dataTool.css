@@ -1,0 +1,360 @@
+/* =====================================================
+   dataTool.css  —  Safe: only targets custom classes
+   Never overrides native lightning-* components
+   ===================================================== */
+
+/* ── Toolbar ── */
+.dt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 20px;
+    border-bottom: 1px solid #dddbda;
+    background: #fafaf9;
+    align-items: center;
+}
+
+/* ── Split layout ── */
+.dt-split-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+}
+
+.dt-split-left {
+    padding: 16px 20px;
+    border-right: 1px solid #dddbda;
+}
+
+.dt-split-right {
+    padding: 16px 20px;
+}
+
+/* ── Panel titles ── */
+.dt-panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dt-panel-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 12px;
+    background: #0176d3;
+    border-radius: 2px;
+}
+
+/* ── SOQL Textarea wrapper ── */
+.textarea-wrapper {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+/* ── Fetch row ── */
+.dt-fetch-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+/* ── Records meta bar ── */
+.dt-records-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 12px;
+    color: #444;
+    border-bottom: 1px solid #dddbda;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.dt-records-meta strong {
+    color: #181818;
+    font-weight: 700;
+}
+
+.dt-meta-sep {
+    color: #c9c7c5;
+}
+
+/* ── Table container ── */
+.table-container {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 42vh;
+    border: 1px solid #dddbda;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+/* ── Inline save row ── */
+.dt-inline-save-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+/* ── SOQL Autocomplete Suggestions ── */
+.suggestions-container {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    border: 1px solid #c9c7c5;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #ffffff;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+}
+
+.suggestions-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.suggestions-list li {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-family: 'Courier New', Courier, monospace;
+    color: #181818;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f2f2;
+    transition: background 0.1s;
+}
+
+.suggestions-list li:hover {
+    background: #e8f4fd;
+    color: #0176d3;
+}
+
+.suggestions-list li:last-child {
+    border-bottom: none;
+}
+
+/* ── Field builder (Mass Update panel) ── */
+.dt-field-builder {
+    border: 1px solid #dddbda;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dt-field-builder-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    background: #f3f2f2;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #dddbda;
+}
+
+.dt-field-builder-body {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.dt-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #f3f2f2;
+}
+
+.dt-field-row:last-child {
+    border-bottom: none;
+}
+
+.dt-add-field-row {
+    padding: 8px 12px;
+    border-top: 1px solid #dddbda;
+    background: #fafaf9;
+}
+
+/* ── Warning banner ── */
+.dt-warn-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #fdf3e3;
+    border: 1px solid #ffcc80;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #a16300;
+    margin-top: 12px;
+}
+
+.dt-warn-banner strong {
+    font-weight: 700;
+}
+
+/* ── Update action row ── */
+.dt-update-action-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+/* ── Green cell highlight ── */
+.green-cell {
+    background-color: #d4edda !important;
+}
+
+/* ══════════════════════════
+   MODALS
+   ══════════════════════════ */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 8000;
+}
+
+.modal-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 520px;
+    max-width: 92vw;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.20);
+    z-index: 9000;
+    overflow: hidden;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: #f4f6f9;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #181818;
+}
+
+.modal-body {
+    padding: 12px 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #f4f6f9;
+}
+
+/* ── History list ── */
+.history-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.history-item:hover {
+    background: #f0f4ff;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0070d2;
+    min-width: 20px;
+}
+
+.history-text {
+    flex: 1;
+    font-size: 13px;
+    color: #1a1a1a;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-text:hover {
+    color: #0070d2;
+    text-decoration: underline;
+}
+
+.history-empty {
+    text-align: center;
+    color: #888;
+    padding: 32px 20px;
+    font-size: 14px;
+}
+
+/* ── Logs table ── */
+.dt-logs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.dt-logs-table th {
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #dddbda;
+    background: #f3f2f2;
+    text-align: left;
+}
+
+.dt-logs-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #f3f2f2;
+    vertical-align: middle;
+}
+
+.dt-logs-table tr:hover td {
+    background: #f8f8f7;
+}

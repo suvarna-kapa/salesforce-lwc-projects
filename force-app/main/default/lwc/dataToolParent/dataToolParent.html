@@ -1,0 +1,55 @@
+<template>
+    <lightning-card>
+
+        <!-- ── Header ── -->
+        <div class="tool-header">
+            <div class="tool-header-title">
+                <span class="title-dot"></span>
+                Data Tool
+            </div>
+            <template if:true={selectedMode}>
+                <span class={modeBadgeClass}>{modeBadgeLabel}</span>
+            </template>
+        </div>
+
+        <!-- ── Operation Selector ── -->
+        <div class="operation-selector">
+            <span class="operation-label">Operation</span>
+            <div class="operation-combobox">
+                <lightning-combobox
+                    label=""
+                    value={selectedMode}
+                    placeholder="— Select an operation —"
+                    options={modeOptions}
+                    onchange={handleModeChange}>
+                </lightning-combobox>
+            </div>
+        </div>
+
+        <!-- ── Child Components ── -->
+        <template if:true={isInsert}>
+            <div class="child-wrapper">
+                <c-mass-insert></c-mass-insert>
+            </div>
+        </template>
+
+        <template if:true={isUpdate}>
+            <div class="child-wrapper">
+                <c-data-tool></c-data-tool>
+            </div>
+        </template>
+
+        <template if:true={isDelete}>
+            <div class="child-wrapper">
+                <c-mass-delete></c-mass-delete>
+            </div>
+        </template>
+
+        <template if:true={isUpsert}>
+            <div class="child-wrapper">
+                <c-mass-upsert></c-mass-upsert>
+            </div>
+        </template>
+
+    </lightning-card>
+</template>

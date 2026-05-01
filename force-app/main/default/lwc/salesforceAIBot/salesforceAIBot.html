@@ -1,0 +1,88 @@
+<template>
+    <div class="bot-container">
+        <div class="bot-header">
+            <div class="header-left">
+                <div class="bot-logo">SF</div>
+                <div>
+                    <div class="header-title">Salesforce AI Bot</div>
+                    <div class="header-sub">19 Objects Supported</div>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Live</span>
+            </div>
+        </div>
+
+        <div class="quick-btns">
+            <button class="qbtn" onclick={showLeads}>Leads</button>
+            <button class="qbtn" onclick={showContacts}>Contacts</button>
+            <button class="qbtn" onclick={showAccounts}>Accounts</button>
+            <button class="qbtn" onclick={showOpportunities}>Opps</button>
+            <button class="qbtn" onclick={showCases}>Cases</button>
+            <button class="qbtn" onclick={showTasks}>Tasks</button>
+            <button class="qbtn" onclick={showEvents}>Events</button>
+            <button class="qbtn" onclick={showCampaigns}>Campaigns</button>
+            <button class="qbtn" onclick={showAssets}>Assets</button>
+            <button class="qbtn" onclick={showOrders}>Orders</button>
+            <button class="qbtn" onclick={showUsers}>Users</button>
+            <button class="qbtn" onclick={showGroups}>Groups</button>
+            <button class="qbtn" onclick={showProfiles}>Profiles</button>
+            <button class="qbtn" onclick={showRoles}>Roles</button>
+            <button class="qbtn" onclick={showQueues}>Queues</button>
+            <button class="qbtn" onclick={showEmails}>Emails</button>
+            <button class="qbtn" onclick={showChatter}>Chatter</button>
+            <button class="qbtn" onclick={showReports}>Reports</button>
+            <button class="qbtn" onclick={showDashboards}>Dashboards</button>
+        </div>
+
+        <div class="messages-area" lwc:ref="messagesArea">
+            <template for:each={messages} for:item="msg">
+                <div key={msg.id} class={msg.containerClass}>
+                    <div class={msg.bubbleClass}>
+                        {msg.text}
+                        <template if:true={msg.records}>
+                            <template for:each={msg.records} for:item="rec">
+                                <div key={rec.id} class="rec-card">
+                                    <div class="rec-header">
+                                        <div class="rec-avatar">{rec.initials}</div>
+                                        <div class="rec-info">
+                                            <div class="rec-name">{rec.name}</div>
+                                            <div class="rec-sub">{rec.sub}</div>
+                                        </div>
+                                        <template if:true={rec.badge}>
+                                            <span class={rec.badgeClass}>{rec.badge}</span>
+                                        </template>
+                                    </div>
+                                    <div class="rec-details">
+                                        <template for:each={rec.fields} for:item="field">
+                                            <div key={field.label} class="rec-row">
+                                                <span class="rec-label">{field.label}</span>
+                                                <span class="rec-val">{field.value}</span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+                    <div class="msg-time">{msg.time}</div>
+                </div>
+            </template>
+            <template if:true={isTyping}>
+                <div class="msg-wrapper bot">
+                    <div class="bubble bot typing-bubble">
+                        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="input-area">
+            <textarea class="msg-input" placeholder="e.g. show all events, create campaign: Name: Q2 Campaign..." value={inputText} onchange={handleInputChange} onkeydown={handleKeyDown} rows="1"></textarea>
+            <button class="send-btn" onclick={handleSend} disabled={isTyping}>
+                <lightning-icon icon-name="utility:send" size="x-small" alternative-text="Send"></lightning-icon>
+            </button>
+        </div>
+    </div>
+</template>

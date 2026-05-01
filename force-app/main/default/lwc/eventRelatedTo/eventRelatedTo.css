@@ -1,0 +1,334 @@
+/* Lookup container */
+.lookup-container {
+    position: relative;
+    width: 100%;
+}
+/* Main lookup box - DEFAULT STATE (BLACK) */
+.lookup-box {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border: 1px solid #d8dde6; /* Default Salesforce border color */
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 0 6px;
+    color: #000000; /* Black text */
+}
+/* Active/focus state - Blue */
+.lookup-box.active,
+.lookup-box:focus-within {
+    border-color: #1b96ff;
+    box-shadow: 0 0 2px #1b96ff;
+}
+/* Error state - Red (ONLY when has-error class is present) */
+.lookup-container.slds-has-error .lookup-box {
+    border-color: #ea001e; /* Salesforce error red */
+}
+/* Focus state for error field */
+.lookup-container.slds-has-error .lookup-box:focus-within {
+    border-color: #ea001e;
+    box-shadow: 0 0 0 1px #ea001e;
+}
+/* Left / right icons */
+.left-box,
+.right-box {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+.lookup-input-control {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 100%;
+    padding-top: 6px;   /* ✅ PUSH INNER CONTAINER DOWN */
+}
+/* Normalize lightning-input */
+.lookup-input-control lightning-input {
+    width: 100%;
+    height: 100%;
+}
+/* Remove inner lightning border and fix alignment */
+.lookup-input-control lightning-input .slds-input {
+    border: none !important;
+    box-shadow: none !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+    background: transparent !important;
+    color: #000000 !important; /* Black text by default */
+}
+/* Input field specific fix */
+.lookup-input-control lightning-input input {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    height: 100% !important;
+    line-height: normal !important;
+    background: transparent !important;
+    min-height: 0 !important;
+    color: #000000 !important; /* Black text */
+}
+/* Error state text color */
+.lookup-container.slds-has-error .lookup-input-control lightning-input input,
+.lookup-container.slds-has-error .lookup-input-control lightning-input .slds-input {
+    color: #000000 !important; /* Keep text black even in error state */
+}
+/* FIX: Remove extra padding and ensure proper alignment */
+.lookup-input-control .slds-form-element {
+    margin-bottom: 0 !important;
+    height: 100%;
+}
+.lookup-input-control .slds-form-element__control {
+    height: 100%;
+}
+.lookup-input-control .slds-input {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin: 0 !important;
+}
+.left-box .icon-box {
+    margin-right: 4px;
+}
+.left-box .arrow-icon {
+    margin-left: -2px;
+}
+.search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding-left: 4px;
+    color: #000000; /* Black text */
+}
+/* Common dropdown styles */
+.picker-dropdown,
+.records-dropdown {
+    position: absolute;
+    top: 100%;
+    background: white;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    margin-top: 2px;
+    z-index: 20;
+    max-height: 200px;
+    overflow-y: auto;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+/* Records list → full width (unchanged) */
+.records-dropdown {
+    width: 100%;
+    left: 0;
+}
+/* Object picker → smaller width */
+.picker-dropdown {
+    width: 220px;   /* 🔹 adjust as needed */
+    left: 0;
+}
+.picker-item,
+.record-item {
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+.picker-item:hover,
+.record-item:hover {
+    background: #f3f6f9;
+}
+.new-record {
+    padding: 10px 12px;
+    border-top: 1px solid #e5e5e5;
+    font-weight: normal; /* or 400 */
+    color: #000000;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+.new-record:hover {
+    background: #eef4ff;
+}
+.picker-item lightning-icon,
+.record-item lightning-icon {
+    margin-right: 6px;
+}
+.lookup-container .slds-form-element__label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin-bottom: 0.25rem;
+    color: #000000; /* Black label */
+}
+.highlight {
+    background-color: #f3f2f2;
+}
+/* + New record option (bottom) */
+.new-record-option {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    color: #0176d3; /* Salesforce link blue */
+    border-top: 1px solid #e5e5e5; /* subtle divider */
+}
+/* Hover effect */
+.new-record-option:hover {
+    background-color: #f3f3f3;
+    text-decoration: none;
+}
+/* Icon spacing */
+.new-record-option lightning-icon {
+    margin-right: 0.5rem;
+}
+/* ---------- COMMON ROW NORMALIZATION ---------- */
+.picker-dropdown li,
+.records-dropdown li {
+    display: flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem; /* tighter & consistent */
+    line-height: 1.25;
+}
+/* Icon alignment consistency */
+.picker-dropdown lightning-icon,
+.records-dropdown lightning-icon {
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+}
+/* ---------- RECORDS DROPDOWN ---------- */
+.records-dropdown {
+    padding: 0;
+    margin: 0.25rem 0 0 0; /* reduce top gap */
+}
+/* ---------- OBJECT PICKER DROPDOWN ---------- */
+.picker-dropdown {
+    padding: 0;
+    margin: 0.25rem 0 0 0; /* match records dropdown */
+}
+/* ---------- + NEW RECORD ROW ---------- */
+.new-record-option {
+    display: flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid #e5e5e5;
+    color: #0176d3;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+/* Hover consistency */
+.picker-dropdown li:hover,
+.records-dropdown li:hover,
+.new-record-option:hover {
+    background-color: #f3f3f3;
+}
+/* =====================================================
+   ERROR MESSAGE FIX - OUTSIDE INPUT CONTAINER
+===================================================== */
+/* Error message container - positioned below input */
+.error-message-container {
+    margin-top: 0.5rem;
+    clear: both;
+}
+/* Standard Salesforce error styling */
+.slds-form-element__help.slds-text-color_error {
+    display: block;
+    font-size: 0.75rem;
+    margin-top: 0.125rem;
+    color: #ea001e;
+}
+/* Ensure error is visible and properly positioned */
+.slds-has-error .slds-form-element__help {
+    display: block !important;
+    color: #ea001e !important;
+}
+/* =====================================================
+   RELATED TO — INNER INPUT CONTAINER FIX
+===================================================== */
+.lookup-input-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+/* Neutralize lightning-input styling */
+.lookup-input-container lightning-input {
+    width: 100%;
+}
+.lookup-input-container lightning-input input {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: 34px;
+    line-height: 34px;
+    font-size: 0.875rem;
+    color: #000000 !important; /* Black text */
+}
+/* Stack lookup + conflict input */
+.related-input-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem; /* space between inputs */
+}
+/* Ensure lookup input fits cleanly */
+.lookup-input-container {
+    flex: 1;
+    display: flex;
+}
+/* Conflict input alignment */
+.conflict-input lightning-input {
+    width: 100%;
+}
+/* Keep lookup box height consistent */
+.lookup-box {
+    min-height: 36px;
+    align-items: stretch;
+}
+/* Error spacing */
+.slds-form-element__help {
+    margin-top: 0.25rem;
+    display: block;
+}
+/* Push inputs slightly down inside container */
+.input-offset {
+    margin-top: 0.25rem;   /* try 0.25rem – 0.5rem */
+}
+/* Optional: more breathing room from label */
+.lookup-container .slds-form-element__label {
+    margin-bottom: 0.25rem;
+}
+/* Vertical alignment fix for input content */
+.lookup-input-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Fix for lightning-input inner structure */
+.lookup-input-control .slds-input {
+    vertical-align: middle;
+    line-height: normal;
+}
+/* Remove any extra spacing from lightning-input wrapper */
+.lookup-input-control .slds-form-element {
+    line-height: 1;
+    margin: 0;
+    padding: 0;
+}
+/* Placeholder text color */
+.lookup-input-control input::placeholder {
+    color: #706e6b; /* Salesforce placeholder color */
+}
+/* Error state placeholder */
+.lookup-container.slds-has-error .lookup-input-control input::placeholder {
+    color: #706e6b !important; /* Keep placeholder color even in error */
+}
+/* Icon colors - normal state */
+.left-box lightning-icon,
+.right-box lightning-icon {
+    color: #706e6b; /* Salesforce icon gray */
+}
+/* Icon colors - error state */
+.lookup-container.slds-has-error .left-box lightning-icon,
+.lookup-container.slds-has-error .right-box lightning-icon {
+    color: #706e6b !important; /* Keep icon color gray even in error */
+}

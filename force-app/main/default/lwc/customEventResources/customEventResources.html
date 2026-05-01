@@ -1,0 +1,33 @@
+<template>
+    <lightning-card title="Resources">
+        <div class="slds-p-around_medium">
+
+            <lightning-record-picker
+                label="Add Resources"
+                placeholder="Search Resources"
+                object-api-name="User"
+                value={selectedIds}
+                onselectionchange={handleSelection}
+                multiple>
+            </lightning-record-picker>
+
+            <!-- Show selected resources -->
+            <template if:true={hasResources}>
+                <ul class="slds-m-top_small slds-list_vertical">
+                    <template for:each={selectedResources} for:item="res">
+                        <li key={res.id}>{res.name}</li>
+                    </template>
+                </ul>
+            </template>
+
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Save Resources"
+                    onclick={handleSave}>
+                </lightning-button>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>

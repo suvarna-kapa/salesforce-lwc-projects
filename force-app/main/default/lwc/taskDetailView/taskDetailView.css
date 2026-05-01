@@ -1,0 +1,326 @@
+.container {
+    padding: 12px 56px;
+    background: white;
+}
+/* Optional: extra spacing for field rows in view mode */
+.field-row[data-edit-mode="false"] {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+/* field value container */
+.field-row .field-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+/* header */
+.details-header-block {
+    margin-bottom: 12px;
+}
+.details-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #3e3e3c;
+    padding-bottom: 4px;
+}
+.details-line {
+    border-bottom: 1px solid #c5c9d1;
+}
+/* layout */
+.columns {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+}
+.col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+/* row */
+.field-row {
+    padding: 8px 0;
+    position: relative;
+    min-height: 34px;
+}
+/* Divider element */
+.divider {
+    width: 100%;
+    height: 1px;
+    background-color: #c5c9d1;
+    margin: 4px 0;
+}
+.field-row[data-edit-mode="false"] .divider {
+    display: none;
+}
+/* field label/value */
+.field-label {
+    font-size: 0.875rem;
+    font-weight: 450;
+    color: #4a4a48;
+    margin-bottom: 2px;
+    display: block;
+    text-align: left;
+}
+/* Red asterisk for required fields in edit mode */
+.field-label.required::before {
+    content: "*";
+    color: red;
+    margin-right: 2px;
+}
+/* links and date */
+.field-value a.link-text,
+.field-value .plain-date {
+    white-space: nowrap;
+}
+/* edit icon */
+.edit-icon {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #616569;
+    padding: 2px;
+}
+.edit-icon:hover {
+    color: #014486;
+}
+.lightning-icon.edit-icon {
+    width: 12px;
+    height: 12px;
+}
+/* inputs */
+.input-box {
+    width: 100%;
+    padding: 6px;
+    font-size: 0.875rem;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+}
+/* textarea */
+textarea.input-box {
+    min-height: 100px;
+}
+/* Buttons row for edit mode */
+.button-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+/* Standard button style */
+.slds-button {
+    padding: 0 1rem;
+    height: 32px;
+    line-height: 32px;
+    font-size: 0.875rem;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+/* Brand button (Save) */
+.slds-button_brand {
+    background-color: #1589ff;
+    color: #fff;
+}
+.slds-button_brand:hover {
+    background-color: #0f6fd6;
+}
+/* Neutral button (Cancel) */
+.slds-button_neutral {
+    background-color: #f4f6f9;
+    color: #3e3e3c;
+}
+.slds-button_neutral:hover {
+    background-color: #e0e4ea;
+}
+/* Error messages */
+.field-error {
+    color: red;
+    font-size: 0.875rem;
+    margin-top: 2px;
+}
+/* Created By / Last Modified By (audit fields) */
+.audit-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 0.875rem;
+    color: #3e3e3c;
+}
+.audit-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.audit-icon {
+    vertical-align: middle;
+    color: #014486;
+}
+.audit-label {
+    font-weight: 600;
+    color: #6b6d70;
+}
+.audit-date {
+    color: #6b6d70;
+    margin-left: 4px;
+}
+/* links */
+.link-text {
+    color: #014486;
+    text-decoration: none;
+    border-bottom: 1px dotted #014486;
+    padding-bottom: 1px;
+    display: inline-block;
+}
+.link-text:hover {
+    color: #014486;
+    border-bottom: 1px solid #014486;
+}
+/* Lookup & Combobox fixes for edit mode spacing */
+.lookup-wrapper .slds-form-element,
+.c-lookup-wrapper,
+.edit-input,
+lightning-combobox {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+/* Reduce horizontal spacing between label and input for edit mode fields */
+.field-row[data-edit-mode="false"] .c-lookup-wrapper,
+.field-row[data-edit-mode="false"] .edit-input {
+    padding-left: 0;
+    padding-right: 0;
+    width: 100%;
+}
+/* Optional: tighten vertical alignment */
+.field-row[data-edit-mode="false"] .field-label {
+    margin-bottom: 2px;
+}
+.required-asterisk {
+    color: red;
+    margin-left: 2px;
+    font-weight: bold;
+}
+.lookup-label {
+    font-size: 0.875rem;
+    margin-bottom: 4px;
+    display: inline-block;
+}
+/* Ensure lookup takes full width in edit mode like combobox */
+.field-row[data-edit-mode="false"] .c-lookup-wrapper,
+.field-row[data-edit-mode="false"] c-c-lookup {
+    display: block;
+    width: 100%;
+}
+/* Optional: match spacing with other inputs */
+.field-row[data-edit-mode="false"] .field-label {
+    margin-bottom: 4px;
+}
+.validation-summary {
+    background-color: #d32f2f;
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: 4px;
+    max-width: 360px;
+    margin: 0 auto 12px;
+    position: relative;
+    font-size: 0.875rem;
+}
+/* Remove bullets */
+.validation-summary ul {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+}
+/* white clickable links */
+.validation-summary a {
+    color: #ffffff;
+    text-decoration: underline;
+    cursor: pointer;
+}
+/* close (×) icon */
+.validation-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #ffffff;
+}
+.input-with-icon {
+    position: relative;
+    width: 100%;
+}
+/* Move subject search icon to right */
+.input-with-icon .search-icon {
+    right: 6px;
+    left: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.input-with-icon input {
+    padding-right: 24px;
+    padding-left: 6px;
+}
+.search-results {
+    border: 1px solid #d8dde6;
+    max-height: 120px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    position: absolute;
+    width: 100%;
+    background: white;
+    z-index: 10;
+}
+.search-results li {
+    padding: 4px 8px;
+    cursor: pointer;
+}
+.search-results li:hover {
+    background-color: #f4f6f9;
+}
+.subject-container {
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+.subject-container .search-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.subject-container input {
+    width: 100%;
+    padding-right: 24px;
+}
+/* Additional names count */
+.additional-names-count {
+    background-color: #eef1f6;
+    color: #3e3e3c;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 6px;
+    font-weight: 500;
+    vertical-align: middle;
+}
+/* Empty value styling */
+.empty-value {
+    color: #706e6b;
+    font-style: italic;
+}
+/* Ensure name lookup container is properly sized */
+.field-row[data-edit-mode="false"] c-name-lookup {
+    display: block;
+    width: 100%;
+}

@@ -1,0 +1,84 @@
+<template>
+    <div class="lookup-container">
+        <label class="slds-form-element__label">{label}</label>
+        <div class={boxClass} onclick={handleContainerClick}>
+
+    <!-- ✅ SELECTED MODE -->
+    <!-- ✅ SELECTED MODE (Assigned To look) -->
+<template if:true={selectedRecord}>
+    <div class="assigned-value">
+        <lightning-icon
+            icon-name={selectedRecordIcon}
+            size="small"
+            class="assigned-icon">
+        </lightning-icon>
+
+        <span class="assigned-text">
+            {selectedRecord.name}
+        </span>
+
+        <button
+            class="assigned-clear"
+            onclick={handleClearClick}
+            aria-label="Remove selection">
+            <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+        </button>
+    </div>
+</template>
+
+
+    <!-- 🔍 SEARCH MODE -->
+    <template if:false={selectedRecord}>
+        <div class="left-box" onclick={toggleObjectPicker}>
+            <lightning-icon icon-name={selectedRecordIcon} size="small"></lightning-icon>
+        </div>
+
+        <input
+            class="search-input"
+            type="text"
+            placeholder={placeholder}
+            value={inputValue}
+            onfocus={handleFocus}
+            oninput={handleInput}
+        />
+
+        <div class="right-box">
+            <div class="search-icon">
+                <lightning-icon icon-name="utility:search" size="x-small"></lightning-icon>
+            </div>
+        </div>
+    </template>
+
+</div>
+
+    
+        <!-- RECORDS DROPDOWN -->
+        <template if:true={showResults}>
+            <div class="results-panel" role="listbox">
+                <div class="results-header">
+                    <lightning-icon icon-name="utility:search" size="x-small"></lightning-icon>
+                    <span class="slds-m-left_x-small">{resultsHeader}</span>
+                </div>
+                <ul class="results-list">
+                    <template for:each={results} for:item="rec">
+                        <li
+                            key={rec.id}
+                            class="result-item"
+                            data-id={rec.id}
+                            onclick={handleSelect}
+                            role="option"
+                            tabindex="0"
+                        >
+                            <div class="slds-media slds-media_center">
+                                <lightning-icon icon-name={rec.iconName} size="small"></lightning-icon>
+                                <div class="slds-media__body slds-m-left_small">
+                                    <div class="name-line">{rec.name}</div>
+                                </div>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+    </div>
+</template>

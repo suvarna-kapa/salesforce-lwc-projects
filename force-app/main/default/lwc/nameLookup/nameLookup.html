@@ -1,0 +1,135 @@
+<template>
+    <div class="lookup-container" onclick={handleContainerClick}>
+
+        <!-- MAIN BOX: icon + pills + input all in one row -->
+        <div class={boxClass}>
+
+            <!-- LEFT: object icon + arrow — hidden when anything selected -->
+            <template if:false={hasSelection}>
+                <div class="left-box" onclick={toggleObjectPicker}>
+                    <lightning-icon
+                        icon-name={selectedIcon}
+                        size="small"
+                        class="icon-box">
+                    </lightning-icon>
+                    <lightning-icon
+                        icon-name="utility:down"
+                        size="x-small"
+                        class="arrow-icon">
+                    </lightning-icon>
+                </div>
+            </template>
+
+            <!-- CONTACT PILLS — inside the box -->
+            <template for:each={selectedContacts} for:item="rec">
+                <span class="pill" key={rec.id}>
+                    <lightning-icon
+                        icon-name={rec.iconName}
+                        size="x-small"
+                        class="pill-icon">
+                    </lightning-icon>
+                    <span class="pill-label">{rec.name}</span>
+                    <button
+                        type="button"
+                        class="pill-remove"
+                        data-id={rec.id}
+                        onmousedown={stopBlur}
+                        onclick={removeContact}>&#x2715;</button>
+                </span>
+            </template>
+
+            <!-- LEAD PILL — inside the box -->
+            <template if:true={selectedLead}>
+                <span class="pill">
+                    <lightning-icon
+                        icon-name="standard:lead"
+                        size="x-small"
+                        class="pill-icon">
+                    </lightning-icon>
+                    <span class="pill-label">{selectedLead.name}</span>
+                    <button
+                        type="button"
+                        class="pill-remove"
+                        onmousedown={stopBlur}
+                        onclick={handleClearClick}>&#x2715;</button>
+                </span>
+            </template>
+
+            <!-- INPUT — always shown (for adding more contacts) unless lead selected -->
+            <template if:false={selectedLead}>
+                <input
+                    class="search-input"
+                    type="text"
+                    value={searchKey}
+                    placeholder={placeholder}
+                    onfocus={handleFocus}
+                    oninput={handleSearch} />
+            </template>
+
+            <!-- RIGHT: search icon — only when nothing selected -->
+            <template if:false={hasSelection}>
+                <div class="right-box" onmousedown={stopBlur}>
+                    <lightning-icon icon-name="utility:search" size="x-small"></lightning-icon>
+                </div>
+            </template>
+
+        </div>
+
+        <!-- ERROR -->
+        <template if:true={errorMessage}>
+            <div class="field-error">{errorMessage}</div>
+        </template>
+
+        <!-- OBJECT PICKER DROPDOWN -->
+        <template if:true={showObjectPicker}>
+            <div class="picker-box">
+                <template for:each={objectOptions} for:item="opt">
+                    <p key={opt.value}
+                       class="picker-item"
+                       data-value={opt.value}
+                       onclick={handleObjectChange}>
+                        <lightning-icon icon-name={opt.icon} size="x-small"></lightning-icon>
+                        <span class="slds-m-left_small">{opt.label}</span>
+                    </p>
+                </template>
+            </div>
+        </template>
+
+        <!-- RESULTS DROPDOWN -->
+        <template if:true={showResults}>
+            <div class="results-panel">
+                <div class="results-header">
+                    <lightning-icon icon-name="utility:search" size="x-small"></lightning-icon>
+                    <span>Results</span>
+                </div>
+                <ul class="results-list">
+                    <template for:each={results} for:item="rec">
+                        <li key={rec.id}
+                            class="result-item"
+                            data-id={rec.id}
+                            onclick={handleSelect}>
+                            <lightning-icon icon-name={rec.iconName} size="small"></lightning-icon>
+                            <span class="slds-m-left_small">{rec.name}</span>
+                            <template if:true={rec.subtitle}>
+                                <div class="subtitle">{rec.subtitle}</div>
+                            </template>
+                        </li>
+                    </template>
+                    <template if:true={showNewContactOption}>
+                        <li class="result-item new-record" onclick={handleNewContact}>
+                            <lightning-icon icon-name="utility:add" size="small"></lightning-icon>
+                            <span class="slds-m-left_small"><strong>New Contact</strong></span>
+                        </li>
+                    </template>
+                    <template if:true={showNewLeadOption}>
+                        <li class="result-item new-record" onclick={handleNewLead}>
+                            <lightning-icon icon-name="utility:add" size="small"></lightning-icon>
+                            <span class="slds-m-left_small"><strong>New Lead</strong></span>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+
+    </div>
+</template>

@@ -1,0 +1,1027 @@
+<template>
+    <lightning-card title="Custom Calendar" class="slds-card slds-p-around_none">
+        <div class="slds-p-around_medium">
+            <!-- ========================================================= -->
+            <!-- NON-RECORD PAGE VIEW (standalone calendar)               -->
+            <!-- ========================================================= -->
+            <template if:false={recordId}>
+                <div class="calendar-header slds-grid slds-grid_align-spread slds-wrap">
+                    <div class="header-left slds-col">
+                        <lightning-icon icon-name="utility:event" size="medium" class="calendar-icon"></lightning-icon>
+                        <div class="calendar-title">
+                            <div class="calendar-label">Calendar</div>
+                            <div class="calendar-month">{calendarTitle}</div>
+                        </div>
+                    </div>
+                    <div class="header-right slds-col slds-col_bump-left">
+                        <lightning-button-icon icon-name="utility:chevronleft" variant="neutral" onclick={handlePrev}></lightning-button-icon>
+                        <lightning-button-icon icon-name="utility:chevronright" variant="neutral" onclick={handleNext}></lightning-button-icon>
+                        <lightning-button label="Today" onclick={handleToday}></lightning-button>
+                        <lightning-button-icon icon-name="utility:refresh" variant="neutral" onclick={handleRefresh}></lightning-button-icon>
+                        <!--  lightning-button-menu view selector in header-right -->
+<lightning-button-menu icon-name="utility:event" onselect={handleViewChange}>
+    <lightning-menu-item label="Day" value="agendaDay"></lightning-menu-item>
+    <lightning-menu-item label="Week" value="agendaWeek"></lightning-menu-item>
+    <lightning-menu-item label="Month" value="month"></lightning-menu-item>
+    <lightning-menu-item label="Table" value="list"></lightning-menu-item>
+</lightning-button-menu>
+                        <lightning-button label="New Activity" variant="brand" onclick={handleAddActivity}></lightning-button>
+<lightning-button label="Export .ics" icon-name="utility:download" onclick={handleExportCalendar}></lightning-button>
+<lightning-button-icon icon-name="utility:rows" variant="brand" onclick={togglesideview}></lightning-button-icon>
+                    </div>
+                </div>
+                <div class="filter-bar" style="display:flex; gap:8px; align-items:center; padding:8px 0; flex-wrap:wrap;">
+    <lightning-input
+        type="search"
+        placeholder="Search events & tasks..."
+        value={filterKeyword}
+        onchange={handleFilterKeywordChange}
+        style="flex:1; min-width:180px;">
+    </lightning-input>
+    <lightning-combobox
+        placeholder="Type"
+        value={filterType}
+        options={filterTypeOptions}
+        onchange={handleFilterTypeChange}
+        style="width:140px;">
+    </lightning-combobox>
+    <lightning-button
+        label="Clear"
+        onclick={clearFilters}
+        icon-name="utility:clear">
+    </lightning-button>
+</div>
+<div class="agenda-panel" style="background:var(--slds-c-card-color-background,#fff); border:1px solid #e4e4e4; border-radius:8px; padding:12px 16px; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; font-weight:600; color:#444; text-transform:uppercase; letter-spacing:.05em;">Today's agenda</span>
+        <span style="font-size:12px; color:#888;">{todayAgenda.length} items</span>
+    </div>
+    <template if:true={hasAgendaItems}>
+        <template for:each={todayAgenda} for:item="item">
+            <div key={item.id}
+                 data-id={item.id}
+                 onclick={navigateToActivity}
+                 style="display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid #f0f0f0; cursor:pointer;">
+                <span style="font-size:11px; color:#888; min-width:52px;">{item.time}</span>
+                <span class={item.pillClass}
+                      style="font-size:10px; font-weight:600; padding:2px 7px; border-radius:20px; white-space:nowrap;">
+                    {item.type}
+                </span>
+                <span style="font-size:13px; color:#111; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    {item.title}
+                </span>
+            </div>
+        </template>
+    </template>
+    <template if:false={hasAgendaItems}>
+        <p style="font-size:13px; color:#888; margin:4px 0;">No activities scheduled for today.</p>
+    </template>
+</div>
+                <div class="calendar-layout">
+                    <div class="main-calendar">
+                        <template if:true={showEmptyMonthBanner}>
+                            <div class="slds-notify slds-notify_alert slds-theme_alert slds-m-bottom_medium" style="border-left: 4px solid #f5a623;">
+                                <span class="slds-truncate">
+                                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    No records found for this month. Would you like to navigate to the nearest month with records?
+                                </span>
+                                <lightning-button label="Go to Nearest Month" variant="brand" size="small" onclick={handleNavigateToNearestMonth}></lightning-button>
+                            </div>
+                        </template>
+                       <template if:false={showListView}>
+                            <div class="calendar"></div>
+                        </template>
+                        <template if:true={showListView}>
+                            <div class="list-view-wrap">
+                                <div class="list-view-header">
+                                    <lightning-icon icon-name="utility:list" size="x-small"></lightning-icon>
+                                    <span>All Activities — {listViewEvents.length} records</span>
+                                </div>
+                                <template if:false={listViewEmpty}>
+                                    <table class="list-table">
+                                        <thead>
+                                            <tr>
+                                                <th data-field="title" onclick={handleListSort}>Subject <span class="sort-icon">{sortIconName}</span></th>
+                                                <th data-field="type" onclick={handleListSort}>Type <span class="sort-icon">{sortIconType}</span></th>
+                                                <th data-field="start" onclick={handleListSort}>Start / Due Date <span class="sort-icon">{sortIconStart}</span></th>
+                                                <th data-field="end" onclick={handleListSort}>End <span class="sort-icon">{sortIconEnd}</span></th>
+<th style="text-align:center;">All Day</th>
+<th>Related To</th>
+<th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={listViewEvents} for:item="ev">
+                                                <tr key={ev.id} class={ev.rowClass} data-id={ev.id} onclick={navigateToActivity}>
+                                                    <td class="list-subject-cell">
+                                                        <lightning-icon icon-name={ev.iconName} size="x-small" class="list-row-icon"></lightning-icon>
+                                                        <span class="list-subject-text">{ev.title}</span>
+                                                    </td>
+                                                    <td><span class={ev.pillClass}>{ev.type}</span></td>
+                                                    <td class="list-date-cell">{ev.startFormatted}</td>
+                                                    <td class="list-date-cell">{ev.endFormatted}</td>
+<td style="text-align:center; vertical-align:middle;">
+    <template if:true={ev.isEvent}>
+        <input type="checkbox" disabled checked={ev.allDay} style="width:15px; height:15px; cursor:default;" />
+    </template>
+    <template if:false={ev.isEvent}>
+        <span style="color:#c9c9c9;">—</span>
+    </template>
+</td>
+<td class="list-who-cell">{ev.whoName}</td>
+                                                    <td class="list-actions-cell" onclick={closeActionMenus}>
+    <div class="action-menu-wrap">
+        <lightning-button-icon
+            icon-name="utility:chevrondown"
+            variant="bare"
+            size="x-small"
+            alternative-text="Actions"
+            data-id={ev.id}
+            onclick={toggleActionMenu}>
+        </lightning-button-icon>
+        <template if:true={ev.isMenuOpen}>
+            <div class="list-action-dropdown" onclick={closeActionMenus}>
+                <div class="list-action-item"
+                     data-id={ev.id}
+                     onclick={handleListEdit}>
+                    <lightning-icon icon-name="utility:edit" size="x-small"></lightning-icon>
+                    <span>Edit</span>
+                </div>
+                <div class="list-action-item list-action-delete"
+                     data-id={ev.id}
+                     onclick={handleListDelete}>
+                    <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                    <span>Delete</span>
+                </div>
+            </div>
+        </template>
+    </div>
+</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                <template if:true={listViewEmpty}>
+                                    <div class="list-empty">
+                                        <lightning-icon icon-name="utility:list" size="medium"></lightning-icon>
+                                        <p>No activities found. Try adjusting your filters or creating a new activity.</p>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                    
+                    <template if:true={miniCalendar}>
+                        <template if:true={showminiCalendar}>
+                            <div class="side-panel">
+                                <!-- MINI CALENDAR -->
+                                <div class="mini-calendar">
+                                    <div class="calendar-container">
+                                        <div class="mini-calendar-header">
+                                            <lightning-button-icon icon-name="utility:chevronleft" variant="bare" onclick={prevMonth}></lightning-button-icon>
+                                            <span class="month-label">{monthLabel}</span>
+                                            <lightning-button-icon icon-name="utility:chevronright" variant="bare" onclick={nextMonth}></lightning-button-icon>
+                                            <lightning-combobox class="year-picker" value={selectedyear} options={yearOptions} onchange={changeYear}></lightning-combobox>
+                                        </div>
+                                        <div class="weekdays">
+                                            <template for:each={weekdays} for:item="day">
+                                                <div key={day} class="weekday">{day}</div>
+                                            </template>
+                                        </div>
+                                        <div class="days">
+                                            <template for:each={calendarDays} for:item="d">
+                                                <div key={d.key} class={d.class} data-date={d.fullDate} onclick={handlefullcalnavigate}>{d.label}</div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- MY CALENDARS -->
+                                <div class="my-calendars">
+                                    <div class="my-calendars-header slds-grid slds-grid_align-spread">
+                                        <span class="slds-text-title_bold">My Calendars</span>
+                                        <lightning-button-menu icon-name="utility:settings" alternative-text="Settings" menu-alignment="right" onselect={handleMenuSelect}>
+                                            <lightning-menu-item label="New Calendar" value="new"></lightning-menu-item>
+                                        </lightning-button-menu>
+                                    </div>
+                                    <ul class="my-calendars-list">
+                                        <template for:each={myCalendars} for:item="cal">
+                                            <li key={cal.Id} class="calendar-row">
+                                                <span class={cal.colorBoxClass} data-id={cal.Id} onclick={clearColor}></span>
+                                                <span class="calendar-name">{cal.Name}</span>
+                                                <div class="dropdown-wrapper">
+                                                    <lightning-button-icon icon-name="utility:down" variant="bare" data-id={cal.Id} onclick={toggleCalMenu}></lightning-button-icon>
+                                                    <template if:true={cal.showMenu}>
+                                                        <div class="calendar-menu" onclick={stopPropagation}>
+                                                            <div class="menu-item" data-id={cal.Id} onclick={showOnlyThisCalendar}>Show Only This Calendar</div>
+                                                            <template if:true={cal.moreObject}>
+                                                                <div class="menu-item" data-id={cal.Id} onclick={EditCalendar}>Edit Calendar</div>
+                                                                <div class="menu-item" data-id={cal.Id} onclick={removeOtherCalendar}>Remove Calendar</div>
+                                                            </template>
+                                                            <div class="color-palette">
+                                                                <template for:each={colorOptions} for:item="c">
+                                                                    <span key={c.key} class={c.className} data-id={cal.Id} data-color={c.key} onclick={selectColor}></span>
+                                                                </template>
+                                                            </div>
+                                                            <div class="menu-item" data-id={cal.Id} onclick={openColorPopup}>Add Custom Color</div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                                <!-- OTHER CALENDARS -->
+                                <div class="my-calendars">
+                                    <div class="my-calendars-header slds-grid slds-grid_align-spread">
+                                        <span class="slds-text-title_bold">Other Calendars</span>
+                                        <lightning-button-menu icon-name="utility:settings" alternative-text="Settings" menu-alignment="right" onselect={handleOtherCalSelect}>
+                                            <lightning-menu-item label="New Calendar" value="new"></lightning-menu-item>
+                                        </lightning-button-menu>
+                                    </div>
+                                    <ul class="my-calendars-list">
+                                        <template for:each={otherCalendars} for:item="cal">
+                                            <li key={cal.Id} class="calendar-row">
+                                                <span class={cal.colorBoxClass} data-id={cal.Id} onclick={clearColor}></span>
+                                                <span class="calendar-name">{cal.Name}</span>
+                                                <div class="dropdown-wrapper">
+                                                    <lightning-button-icon icon-name="utility:down" variant="bare" data-id={cal.Id} onclick={toggleOtherMenu}></lightning-button-icon>
+                                                    <template if:true={cal.showMenu}>
+                                                        <div class="calendar-menu other-calendar-menu" onclick={stopPropagation}>
+                                                            <div class="menu-item" data-id={cal.Id} onclick={showOnlyThisOtherCalendar}>Show only this calendar</div>
+                                                            <div class="menu-item" data-id={cal.Id} onclick={CreatenewActivity}>Add new Activity</div>
+                                                            <div class="menu-item" data-id={cal.Id} onclick={removeOtherCalendar}>Remove Calendar</div>
+                                                            <div class="color-palette">
+                                                                <template for:each={colorOptions} for:item="c">
+                                                                    <span key={c.key} class={c.className} data-id={cal.Id} data-color={c.key} onclick={selectColor}></span>
+                                                                </template>
+                                                            </div>
+                                                            <div class="menu-item" data-id={cal.Id} onclick={openColorPopup}>Add Custom Color</div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                    <!-- ADD OTHER CALENDAR POPUP -->
+                                    <template if:true={showOtherCalendarPopup}>
+                                        <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
+                                            <div class="slds-modal__container">
+                                                <header class="slds-modal__header slds-grid slds-grid_align-spread">
+                                                    <h2 class="slds-text-heading_medium">Add Other Calendar</h2>
+                                                    <lightning-button-icon icon-name="utility:close" variant="bare-inverse" class="slds-modal__close" onclick={closeOtherCalendarPopup}></lightning-button-icon>
+                                                </header>
+                                                <div class="slds-modal__content slds-p-around_medium">
+                                                    <template if:true={hasError}>
+                                                        <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_medium" role="alert">
+                                                            <span class="slds-assistive-text">Error</span>
+                                                            <h2>Review the errors on this page.</h2>
+                                                        </div>
+                                                        <div class="slds-text-color_error slds-m-bottom_medium">{errorMessage}</div>
+                                                    </template>
+                                                    <lightning-input type="search" label="Search Users" value={userSearchKey} onchange={handleUserSearch}>
+                                                        <lightning-icon icon-name="utility:search" slot="prefix"></lightning-icon>
+                                                    </lightning-input>
+                                                    <template if:true={orgUsers.length}>
+                                                        <ul class="slds-m-top_x-small">
+                                                            <template for:each={orgUsers} for:item="u">
+                                                                <li key={u.Id} class="slds-p-around_x-small user-option" data-id={u.Id} data-name={u.Name} onclick={selectOtherUser}>
+                                                                    <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+                                                                    {u.Name}
+                                                                </li>
+                                                            </template>
+                                                        </ul>
+                                                    </template>
+                                                </div>
+                                                <footer class="slds-modal__footer">
+                                                    <lightning-button label="Cancel" onclick={closeOtherCalendarPopup}></lightning-button>
+                                                    <lightning-button variant="brand" label="Add" onclick={addOtherCalendar} disabled={hasError}></lightning-button>
+                                                </footer>
+                                            </div>
+                                        </section>
+                                        <div class="slds-backdrop slds-backdrop_open"></div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+            </template>
+            <!-- ========================================================= -->
+            <!-- RECORD PAGE VIEW (matches screenshot exactly)            -->
+            <!-- ========================================================= -->
+            <template if:true={recordId}>
+                <!-- 1. Summary Row -->
+                <div class="rec-summary-row">
+                    <div class="rec-summary-card">
+                        <div class="rec-summary-icon-wrap green">
+                            <lightning-icon icon-name="standard:task" size="small" class="rec-sum-icon-green"></lightning-icon>
+                        </div>
+                        <div class="rec-summary-body">
+                            <div class="rec-summary-count">{tasksDueTodayCount}</div>
+                            <div class="rec-summary-label">Tasks due</div>
+                        </div>
+                        <span class="rec-summary-badge today-badge">TODAY</span>
+                    </div>
+                    <div class="rec-summary-card">
+                        <div class="rec-summary-icon-wrap pink">
+                            <lightning-icon icon-name="standard:event" size="small" class="rec-sum-icon-pink"></lightning-icon>
+                        </div>
+                        <div class="rec-summary-body">
+                            <div class="rec-summary-count">{eventsThisWeekCount}</div>
+                            <div class="rec-summary-label">Events this week</div>
+                        </div>
+                        <span class="rec-summary-badge week-badge">THIS WEEK</span>
+                    </div>
+                    <div class="rec-summary-more">
+                        <lightning-button-icon icon-name="utility:threedots" variant="bare" alternative-text="More"></lightning-button-icon>
+                    </div>
+                </div>
+                <!-- 2. Upcoming Activity -->
+                <div class="rec-activity-card">
+                    <div class="rec-activity-header">
+                        <span class="rec-activity-dot"></span>
+                        <span class="rec-activity-title">UPCOMING ACTIVITY</span>
+                        <span class="rec-activity-spacer"></span>
+                        <button class="rec-view-all-btn" onclick={viewAllActivities}>View all →</button>
+                    </div>
+                    <template for:each={upcomingActivities} for:item="act">
+                        <div key={act.id} class="rec-activity-item" data-id={act.id} onclick={navigateToActivity}>
+                            <div class="rec-activity-avatar {act.avatarClass}">{act.initials}</div>
+                            <div class="rec-activity-info">
+                                <div class="rec-activity-name">{act.name}</div>
+                                <div class="rec-activity-meta">
+                                    <span class="rec-activity-time">{act.time}</span>
+                                    <span class="rec-activity-sep">·</span>
+                                    <span class="rec-activity-assignee">{act.assignee}</span>
+                                </div>
+                            </div>
+                            <span class="rec-activity-pill {act.pillClass}">{act.type}</span>
+                        </div>
+                    </template>
+                    <template if:true={noUpcomingActivities}>
+                        <div class="rec-no-activity"> Upcoming activities for this record.</div>
+                    </template>
+                </div>
+                <!-- 3. Calendar Card -->
+                <div class="rec-calendar-card">
+                    <!-- Toolbar: legend + chevrons + Today + Month/Week/Day toggle -->
+                    <div class="rec-cal-toolbar">
+                        <!-- Legend -->
+                        <div class="rec-cal-legend">
+                            <span class="rec-legend-dot tasks-dot"></span>
+                            <span class="rec-legend-label">Tasks</span>
+                            <span class="rec-legend-dot events-dot"></span>
+                            <span class="rec-legend-label">Events</span>
+                        </div>
+                        <!-- Nav: prev/next only (no Today button here per image 2 removal) -->
+                        <div class="rec-cal-nav">
+    <button class="rec-nav-btn" onclick={handlePrev}>
+        <lightning-icon icon-name="utility:chevronleft" size="x-small"></lightning-icon>
+    </button>
+    <button class="rec-nav-btn" onclick={handleNext}>
+        <lightning-icon icon-name="utility:chevronright" size="x-small"></lightning-icon>
+    </button>
+    <span class="rec-month-label">{calendarTitle}</span>
+    <button class="rec-today-btn" onclick={handleToday}>Today</button>
+</div>
+<!-- View toggle -->
+<div class="rec-view-toggle">
+    <button class="rec-view-btn" data-view="month" onclick={handleViewToggle}>Month</button>
+    <button class="rec-view-btn" data-view="week"  onclick={handleViewToggle}>Week</button>
+    <button class="rec-view-btn" data-view="day"   onclick={handleViewToggle}>Day</button>
+    <button class="rec-view-btn" data-view="list"  onclick={handleViewToggle}>List</button>
+</div>
+                    </div>
+                    <!-- FullCalendar mounts here -->
+                   <!-- FullCalendar mounts here -->
+                    <template if:false={showListView}>
+                        <div class="calendar rec-fc-wrap"></div>
+                    </template>
+                    <template if:true={showListView}>
+                        <div class="list-view-wrap rec-list-wrap">
+                            <div class="list-view-header">
+                                <lightning-icon icon-name="utility:list" size="x-small"></lightning-icon>
+                                <span>All Activities — {listViewEvents.length} records</span>
+                            </div>
+                            <template if:false={listViewEmpty}>
+                                <table class="list-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-field="title" onclick={handleListSort}>Subject <span class="sort-icon">{sortIconName}</span></th>
+                                            <th data-field="type" onclick={handleListSort}>Type <span class="sort-icon">{sortIconType}</span></th>
+                                            <th data-field="start" onclick={handleListSort}>Date <span class="sort-icon">{sortIconStart}</span></th>
+<th style="text-align:center;">All Day</th>
+<th>Related To</th>
+<th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={listViewEvents} for:item="ev">
+                                            <tr key={ev.id} class={ev.rowClass} data-id={ev.id} onclick={navigateToActivity}>
+                                                <td class="list-subject-cell">
+                                                    <lightning-icon icon-name={ev.iconName} size="x-small" class="list-row-icon"></lightning-icon>
+                                                    <span class="list-subject-text">{ev.title}</span>
+                                                </td>
+                                                <td><span class={ev.pillClass}>{ev.type}</span></td>
+                                               <td class="list-date-cell">{ev.startFormatted}</td>
+<td style="text-align:center; vertical-align:middle;">
+    <template if:true={ev.isEvent}>
+        <input type="checkbox" disabled checked={ev.allDay} style="width:15px; height:15px; cursor:default;" />
+    </template>
+    <template if:false={ev.isEvent}>
+        <span style="color:#c9c9c9;">—</span>
+    </template>
+</td>
+<td class="list-who-cell">{ev.whoName}</td>
+                                                <td class="list-actions-cell" onclick={closeActionMenus}>
+    <div class="action-menu-wrap">
+        <lightning-button-icon
+            icon-name="utility:chevrondown"
+            variant="bare"
+            size="x-small"
+            alternative-text="Actions"
+            data-id={ev.id}
+            onclick={toggleActionMenu}>
+        </lightning-button-icon>
+        <template if:true={ev.isMenuOpen}>
+            <div class="list-action-dropdown" onclick={closeActionMenus}>
+                <div class="list-action-item"
+                     data-id={ev.id}
+                     onclick={handleListEdit}>
+                    <lightning-icon icon-name="utility:edit" size="x-small"></lightning-icon>
+                    <span>Edit</span>
+                </div>
+                <div class="list-action-item list-action-delete"
+                     data-id={ev.id}
+                     onclick={handleListDelete}>
+                    <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                    <span>Delete</span>
+                </div>
+            </div>
+        </template>
+    </div>
+</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                            <template if:true={listViewEmpty}>
+                                <div class="list-empty">
+                                    <p>No activities found for this record.</p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <!-- Quick Actions -->
+                     
+                    <div class="rec-quick-bar">
+                        <span class="rec-qa-label">QUICK ACTIONS</span>
+                        <button class="rec-qa-btn primary" onclick={handleAddActivity}>+ New event</button>
+                        <button class="rec-qa-btn secondary" onclick={handleAddTask}>+ New task</button>
+                        
+                    </div>
+                    
+                    <!-- ANALYTICS SECTION -->
+<div class="rec-analytics-card">
+    <div class="rec-analytics-header">
+        <span class="rec-analytics-title">Activity analytics</span>
+        <div class="rec-analytics-ranges">
+            <button data-weeks="6"  onclick={handleAnalyticsRangeChange}
+                class={analyticsRange6Class}>6W</button>
+            <button data-weeks="8"  onclick={handleAnalyticsRangeChange}
+                class={analyticsRange8Class}>8W</button>
+            <button data-weeks="12" onclick={handleAnalyticsRangeChange}
+                class={analyticsRange12Class}>12W</button>
+        </div>
+        <lightning-button-icon
+            icon-name="utility:chart"
+            variant="bare"
+            onclick={toggleAnalytics}>
+        </lightning-button-icon>
+    </div>
+    <template if:true={showAnalytics}>
+        <!-- Summary pills -->
+        <div class="rec-analytics-summary">
+            <span class="rec-ana-pill calls">
+                Calls: {totalCalls}
+            </span>
+            <span class="rec-ana-pill meetings">
+                Meetings: {totalMeetings}
+            </span>
+            <span class="rec-ana-pill tasks">
+                Tasks: {totalTasks}
+            </span>
+        </div>
+        <!-- Legend -->
+        <div class="rec-analytics-legend">
+            <span class="leg-item">
+                <span class="leg-dot" style="background:#85B7EB"></span>Calls
+            </span>
+            <span class="leg-item">
+                <span class="leg-dot" style="background:#5DCAA5"></span>Meetings
+            </span>
+            <span class="leg-item">
+                <span class="leg-dot" style="background:#FAC775"></span>Tasks
+            </span>
+            <span class="leg-item">
+                <span class="leg-dot leg-dashed"></span>Total
+            </span>
+        </div>
+        <!-- Chart canvas -->
+        <div class="rec-analytics-chart-wrap">
+            <canvas class="analytics-canvas"
+                role="img"
+                aria-label="Stacked bar chart of calls, meetings and tasks per week">
+            </canvas>
+        </div>
+    </template>
+</div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+    <!-- ========== MODALS (unchanged) ========== -->
+    <!-- ACTIVITY MODAL -->
+    <template if:true={activityModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header slds-grid slds-grid_align-spread">
+                    <h2 class="slds-text-heading_medium">
+                        <lightning-icon icon-name="standard:task" size="small" class="slds-m-right_x-small"></lightning-icon>
+                        Create New Activity
+                    </h2>
+                    <lightning-button-icon icon-name="utility:close" variant="bare" onclick={closeActModal}></lightning-button-icon>
+                </header>
+                <div class="slds-box slds-theme_default">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label activity-type-label">Activity Type</label>
+                        <div class="slds-form-element__control activity-type-inline slds-m-top_x-small">
+                            <label class="slds-radio slds-m-right_small">
+                                <input type="radio" name="activityType" value="Task" onchange={handleActTypeChange}/>
+                                <span class="slds-radio_faux"></span>
+                                <span class="slds-form-element__label">Task</span>
+                            </label>
+                            <label class="slds-radio">
+                                <input type="radio" name="activityType" value="Event" onchange={handleActTypeChange}/>
+                                <span class="slds-radio_faux"></span>
+                                <span class="slds-form-element__label">Event</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <!-- TASK FORM -->
+                <template if:true={showModal}>
+                    <header class="slds-modal__header slds-grid slds-grid_align-spread">
+                        <h2 class="slds-text-heading_medium">
+                            <lightning-icon icon-name="standard:task" size="small" class="slds-m-right_x-small"></lightning-icon>
+                            Create New Task
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox label="Subject" value={eventTitle} onchange={handleTitleChange} required options={typeoptions}></lightning-combobox>
+                                <div class="slds-m-bottom_medium slds-m-top_small">
+                                    <label class="slds-form-element__label"><abbr class="slds-required" title="required">*</abbr> Assigned To</label>
+                                    <div class="assignedto-wrapper">
+                                        <div class="assignedto-icon-box"><lightning-icon icon-name="standard:user" size="small"></lightning-icon></div>
+                                        <div class="assignedto-input-box">
+                                            <lightning-input type="text" data-field="user" variant="label-hidden" placeholder="Search User…" value={searchKeyUser} onchange={handleSearchChange} required></lightning-input>
+                                        </div>
+                                    </div>
+                                    <template if:true={userList.length}>
+                                        <ul class="slds-box slds-m-top_x-small slds-p-around_x-small">
+                                            <template for:each={userList} for:item="usr">
+                                                <li key={usr.Id} class="slds-p-around_x-small slds-border_bottom" data-id={usr.Id} data-field="user" onclick={handleSelect}>
+                                                    <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon> {usr.Name}
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template if:true={selectedUsers.length}>
+                                        <div class="slds-m-top_x-small">
+                                            <template for:each={selectedUsers} for:item="usr">
+                                                <lightning-pill key={usr.Id} label={usr.Name} name={usr.Id} data-field="user" onremove={handleRemove}>
+                                                    <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+                                                </lightning-pill>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="slds-m-bottom_small">
+                                    <label class="slds-form-element__label">Contact Name</label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-input-has-icon slds-input-has-icon_left custom-input-wrapper">
+                                            <div class="picker-icon-container" onclick={toggleMenu}>
+                                                <lightning-icon icon-name={selectedIcon} size="small"></lightning-icon>
+                                                <lightning-icon icon-name="utility:down" size="x-small" class="arrow-icon"></lightning-icon>
+                                            </div>
+                                            <input type="text" data-field="contact" class="slds-input custom-native-input" placeholder="Search Contact…" value={searchKeyContact} oninput={handleSearchChange}/>
+                                            <template if:true={isMenuOpen}>
+                                                <div class="slds-dropdown slds-dropdown_left picker-dropdown">
+                                                    <ul class="slds-dropdown__list">
+                                                        <li class="slds-dropdown__item" onclick={conts}><a><lightning-icon icon-name="standard:contact" class="menu-icon"></lightning-icon> Contacts</a></li>
+                                                        <li class="slds-dropdown__item" onclick={leads}><a><lightning-icon icon-name="standard:lead" class="menu-icon"></lightning-icon> Leads</a></li>
+                                                    </ul>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <template if:true={contactList.length}>
+                                        <ul class="slds-box slds-m-top_x-small slds-p-around_x-small">
+                                            <template for:each={contactList} for:item="con">
+                                                <li key={con.Id} class="slds-p-around_x-small slds-border_bottom" data-id={con.Id} data-field="contact" onclick={handleSelect}>
+                                                    <lightning-icon icon-name="standard:contact" size="x-small"></lightning-icon> <span class="slds-m-left_x-small">{con.Name}</span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template for:each={selectedContacts} for:item="con">
+                                        <lightning-pill key={con.Id} label={con.Name} name={con.Id} data-field="contact" icon-name="standard:contact" variant="base" onremove={handleRemove}>
+                                            <lightning-icon icon-name="standard:contact" size="x-small"></lightning-icon>
+                                        </lightning-pill>
+                                    </template>
+                                </div>
+                                <div class="slds-m-bottom_medium">
+                                    <lightning-input data-field="account" label="Related To" value={searchKeyAccount} onchange={handleSearchChange}></lightning-input>
+                                    <template if:true={accountList.length}>
+                                        <ul class="slds-box slds-m-top_x-small slds-p-around_x-small">
+                                            <template for:each={accountList} for:item="acc">
+                                                <li key={acc.Id} class="slds-p-around_x-small slds-border_bottom" data-id={acc.Id} data-field="account" onclick={handleSelect}>{acc.Name}</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template for:each={selectedAccounts} for:item="acc">
+                                        <lightning-pill key={acc.Id} label={acc.Name} name={acc.Id} data-field="account" onremove={handleRemove}></lightning-pill>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox label="Status" placeholder="Select Status" value={taskstatus} onchange={handleStatusChange} options={statusoptions} required></lightning-combobox>
+                                <div class="slds-m-top_small"><lightning-combobox label="Priority" placeholder="Select Priority" value={priority} onchange={handlepriorityChange} options={Priorityoptions} required></lightning-combobox></div>
+                                <div class="slds-m-top_small"><lightning-input type="date" value={taskdate} onchange={handleDateChange} label="Due Date"></lightning-input></div>
+                            </div>
+                        </div>
+                        <div class="section-container">
+                            <div class="section-header">Description Information</div>
+                            <div class="field-label">Description</div>
+                            <div class="tip-text">Tip: Type Control + period to insert quick text.</div>
+                            <textarea class="description-box" placeholder="Enter description here…" data-field="task" onchange={handleDescriptionChange}>{taskdescription}</textarea>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeModal}></lightning-button>
+                        <lightning-button label="Follow Up Event" onclick={followEvent}></lightning-button>
+                        <lightning-button variant="brand" label="Save" onclick={handleSave}></lightning-button>
+                    </footer>
+                </template>
+                <!-- EVENT FORM -->
+                <template if:true={eventModal}>
+                    <header class="slds-modal__header slds-grid slds-grid_align-spread">
+                        <h2 class="slds-text-heading_medium">
+                            <lightning-icon icon-name="standard:event" size="small" class="slds-m-right_x-small"></lightning-icon>
+                            Create New Event
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox label="Subject" value={eventSub} onchange={handleSubjectChange} options={typeoptions} required></lightning-combobox>
+                                <div class="slds-m-bottom_medium slds-m-top_small">
+                                    <lightning-input data-field="user" label="Assigned To" value={searchKeyUser} onchange={handleSearchChange} required></lightning-input>
+                                    <template if:true={userList.length}>
+                                        <ul class="slds-box slds-m-top_x-small slds-p-around_x-small">
+                                            <template for:each={userList} for:item="usr">
+                                                <li key={usr.Id} class="slds-p-around_x-small slds-border_bottom" data-id={usr.Id} data-field="eventuser" onclick={handleSelect}>{usr.Name}</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template if:true={selectedeveUser}>
+                                        <lightning-pill label={selectedeveUser.Name} name={selectedeveUser.Id} data-field="eveUser" onremove={handleRemove}></lightning-pill>
+                                    </template>
+                                </div>
+                                <div class="slds-m-bottom_small">
+                                    <label class="slds-form-element__label">Contact Name</label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-input-has-icon slds-input-has-icon_left custom-input-wrapper">
+                                            <div class="picker-icon-container" onclick={toggleMenu}>
+                                                <lightning-icon icon-name={selectedIcon} size="small"></lightning-icon>
+                                                <lightning-icon icon-name="utility:down" size="x-small" class="arrow-icon"></lightning-icon>
+                                            </div>
+                                            <input type="text" data-field="contact" class="slds-input custom-native-input" placeholder="Search Contact…" value={searchKeyContact} oninput={handleSearchChange}/>
+                                            <template if:true={isMenuOpen}>
+                                                <div class="slds-dropdown slds-dropdown_left picker-dropdown">
+                                                    <ul class="slds-dropdown__list">
+                                                        <li class="slds-dropdown__item" onclick={conts}><a><lightning-icon icon-name="standard:contact" class="menu-icon"></lightning-icon> Contacts</a></li>
+                                                        <li class="slds-dropdown__item" onclick={leads}><a><lightning-icon icon-name="standard:lead" class="menu-icon"></lightning-icon> Leads</a></li>
+                                                    </ul>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <template if:true={contactList.length}>
+                                        <ul class="slds-box slds-m-top_x-small slds-p-around_x-small">
+                                            <template for:each={contactList} for:item="con">
+                                                <li key={con.Id} class="slds-p-around_x-small slds-border_bottom" data-id={con.Id} data-field="eventcontact" onclick={handleSelect}>
+                                                    <lightning-icon icon-name="standard:contact" size="x-small"></lightning-icon> <span class="slds-m-left_x-small">{con.Name}</span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template for:each={selectedeveContacts} for:item="con">
+                                        <lightning-pill key={con.Id} label={con.Name} name={con.Id} data-field="eventcontact" icon-name="standard:contact" onremove={handleRemove}>
+                                            <lightning-icon icon-name="standard:contact" size="x-small"></lightning-icon>
+                                        </lightning-pill>
+                                    </template>
+                                </div>
+                                <div class="slds-m-bottom_small"><lightning-input value={location} data-type="text" label="Location" onchange={updatedlocation}></lightning-input></div>
+                                <div class="slds-m-bottom_medium">
+                                    <lightning-input data-field="account" label="Related To" value={searchKeyAccount} onchange={handleSearchChange}></lightning-input>
+                                    <template if:true={accountList.length}>
+                                        <ul class="slds-box slds-m-top_x-small slds-p-around_x-small">
+                                            <template for:each={accountList} for:item="acc">
+                                                <li key={acc.Id} class="slds-p-around_x-small slds-border_bottom" data-id={acc.Id} data-field="eventaccount" onclick={handleSelect}>{acc.Name}</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template for:each={selectedeveAccounts} for:item="acc">
+                                        <lightning-pill key={acc.Id} label={acc.Name} name={acc.Id} data-field="eventaccount" onremove={handleRemove}></lightning-pill>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <!-- All Day checkbox FIRST so user can toggle before entering dates -->
+<div class="slds-m-bottom_small">
+    <lightning-input 
+        type="checkbox" 
+        label="All Day Event" 
+        checked={isAllDayEvent} 
+        onchange={handleAllDayToggle}>
+    </lightning-input>
+</div>
+
+<!-- Timed fields: shown only when NOT all day -->
+
+<template if:false={isAllDayEvent}>
+    <lightning-input 
+        type="datetime-local" 
+        label="Start Date &amp; Time" 
+        value={eventStartDateLocal} 
+        onchange={handleStartChange} 
+        required>
+    </lightning-input>
+    <div class="slds-m-top_small">
+        <lightning-input 
+            type="datetime-local" 
+            label="End Date &amp; Time" 
+            value={eventEndDateLocal} 
+            onchange={handleEndChange} 
+            required>
+        </lightning-input>
+    </div>
+</template>
+
+<!-- All Day date fields: shown only when all day IS checked -->
+<template if:true={isAllDayEvent}>
+    <lightning-input 
+        type="date" 
+        label="Start Date" 
+        value={allDayStartDateValue} 
+        onchange={handleAllDayStartDateChange} 
+        required>
+    </lightning-input>
+    <div class="slds-m-top_small">
+        <lightning-input 
+            type="date" 
+            label="End Date (optional for multi-day)" 
+            value={allDayEndDateValue} 
+            onchange={handleAllDayEndDateChange}>
+        </lightning-input>
+    </div>
+</template>
+
+<!-- REMINDER BLOCK -->
+<div class="slds-m-top_medium" style="border-top:1px solid #e4e4e4; padding-top:12px;">
+    <lightning-input
+        type="checkbox"
+        label="Set Reminder"
+        checked={isReminderSet}
+        onchange={handleReminderToggle}>
+    </lightning-input>
+    <template if:true={isReminderSet}>
+        <div class="slds-m-top_small">
+            <lightning-combobox
+                label="Remind me"
+                value={reminderMinutes}
+                options={reminderOptions}
+                onchange={handleReminderMinutesChange}>
+            </lightning-combobox>
+        </div>
+        <div class="slds-m-top_x-small" 
+             style="font-size:12px; color:#706e6b; padding:6px 8px; 
+                    background:#f3f3f3; border-radius:4px;">
+            🔔 Browser notification will fire {reminderMinutes} min before the event starts
+        </div>
+    </template>
+</div>
+<!-- END REMINDER BLOCK -->
+
+<!-- RECURRING BLOCK -->
+<div class="slds-m-top_medium" style="border-top:1px solid #e4e4e4; padding-top:12px;">
+    <lightning-input
+        type="checkbox"
+        label="Repeat Event"
+        checked={isRecurring}
+        onchange={handleRecurringToggle}>
+    </lightning-input>
+    <template if:true={isRecurring}>
+        <div class="slds-grid slds-gutters slds-m-top_small">
+            <div class="slds-col slds-size_1-of-2">
+                <lightning-combobox
+                    label="Repeat"
+                    value={recurrenceType}
+                    options={recurrenceOptions}
+                    onchange={handleRecurrenceTypeChange}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-2">
+                <lightning-combobox
+                    label="How many times"
+                    value={recurrenceCount}
+                    options={recurrenceCountOptions}
+                    onchange={handleRecurrenceCountChange}>
+                </lightning-combobox>
+            </div>
+        </div>
+        <div class="slds-m-top_x-small"
+             style="font-size:12px; color:#706e6b; padding:6px 8px;
+                    background:#f3f3f3; border-radius:4px;">
+            🔁 Will create {recurrenceCount} events repeating {recurrenceType}
+        </div>
+    </template>
+</div>
+<!-- END RECURRING BLOCK -->
+                            </div>
+                        </div>
+                        <div class="section-container">
+                            <div class="section-header">Description Information</div>
+                            <div class="field-label">Description</div>
+                            <div class="tip-text">Tip: Type Control + period to insert quick text.</div>
+                            <textarea class="description-box" placeholder="Enter description here…" data-field="event" onchange={handleDescriptionChange}>{eventdescription}</textarea>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeEventModal}></lightning-button>
+                        <lightning-button variant="brand" label="Save" onclick={handleEventSave}></lightning-button>
+                    </footer>
+                </template>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+    <!-- EVENT CONFLICT POPUP -->
+    <template if:true={showPopup}>
+        <section class="slds-modal slds-fade-in-open overlap-modal" role="dialog">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-icon icon-name="utility:warning" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2 class="slds-text-heading_medium">Event Time Conflict</h2>
+                    <p class="slds-text-body_small">Step 1 of 2</p>
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handlepopcancel}>
+                        <lightning-icon icon-name="utility:close" size="x-small" alternative-text="Close"></lightning-icon>
+                    </button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium"><p class="slds-text-body_regular">{popupMessage}</p></div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Cancel" onclick={handlepopcancel}></lightning-button>
+                    <lightning-button variant="brand" label="Continue Anyway" onclick={handleContinue}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open overlap-backdrop"></div>
+    </template>
+    <!-- EVENT QUICK-VIEW POPOVER -->
+    <template if:true={showPopover}>
+        <section class="popover" onmouseenter={clearAutoClose} onmouseleave={startAutoClose}>
+            <div class="header"><lightning-icon icon-name="standard:event" size="small"></lightning-icon><span>{eventData.subject}</span></div>
+            <p><b>Start:</b> {eventData.start}</p><p><b>End:</b> {eventData.end}</p>
+            <div class="actions"><lightning-button label="Edit" variant="brand" onclick={handleEdit}></lightning-button><lightning-button label="Delete" variant="destructive" onclick={handleDelete}></lightning-button></div>
+        </section>
+    </template>
+    <!-- NEW CALENDAR WIZARD STEP 1 -->
+    <template if:true={newCalendar}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-icon icon-name="standard:calendar" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2 class="slds-text-heading_medium">Create Calendar</h2><p class="slds-text-body_small">Step 1 of 2</p>
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleObjclose}><lightning-icon icon-name="utility:close" alternative-text="Close"></lightning-icon></button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium noBodyScroll">
+                    <p class="slds-text-body_regular slds-m-bottom_small">Create a calendar from a Salesforce standard or custom object.</p>
+                    <label class="slds-form-element__label slds-m-bottom_x-small"><abbr class="slds-required" title="required">*</abbr> Object</label>
+                    <div class="slds-combobox_container">
+                        <div class={comboboxClass}>
+                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right">
+                                <lightning-input type="search" value={searchKey} placeholder="Select Object…" onfocus={handleinputclick} oninput={handleObjSearch}></lightning-input>
+                            </div>
+                            <template if:true={isobjsearch}>
+                                <div class="slds-dropdown slds-dropdown_fluid">
+                                    <ul class="slds-listbox slds-listbox_vertical dropdownScroll">
+                                        <template for:each={filteredObjects} for:item="obj">
+                                            <li key={obj.apiName} class="slds-listbox__item" data-label={obj.label} data-apiname={obj.apiName} onclick={handleObjSelect}>
+                                                <div class="slds-listbox__option slds-listbox__option_plain"><span class="slds-truncate">{obj.label}</span></div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer footerFix"><lightning-button label="Next" variant="brand" onclick={handleObjEventMap}></lightning-button></footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+    <!-- NEW CALENDAR WIZARD STEP 2 -->
+    <template if:true={showEventMapping}>
+        <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-icon icon-name="standard:calendar" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2 class="slds-text-heading_medium">Create Calendar</h2><p class="slds-text-body_small">Step 2 of 2</p>
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleMapclose}><lightning-icon icon-name="utility:close" alternative-text="Close"></lightning-icon></button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-input label="Calendar Name" value={calendarName} required onchange={handleCalendarNameChange}></lightning-input>
+                    <div class="slds-m-top_medium slds-m-bottom_x-small slds-text-heading_small">Start and Duration of Calendar Items<lightning-helptext content="Define which fields represent start, end, and display values"></lightning-helptext></div>
+                    <div class="slds-grid slds-wrap slds-gutters slds-m-top_small">
+                        <div class="slds-col slds-size_1-of-2 slds-p-right_small"><lightning-combobox label="Field for Start" value={startField} placeholder="Select…" options={startFieldOptions} required onchange={handleStartFieldChange}></lightning-combobox></div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-left_small"><lightning-combobox label="Field for End" value={endField} placeholder="None" disabled={isEndFieldDisabled} options={endFieldOptions} onchange={handleEndFieldChange}></lightning-combobox></div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-right_small slds-m-top_medium"><lightning-combobox label="Apply a Filter" value={filterValue} placeholder="None" options={listViews} onchange={handleFilterChange}></lightning-combobox></div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-left_small slds-m-top_medium"><lightning-combobox label="Field Name to Display" value={displayField} placeholder="Select…" options={displayFieldOptions} required onchange={handleDisplayFieldChange}></lightning-combobox></div>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer footerFix">
+                    <template if:false={editCalendarId}><lightning-button label="Back" tabindex="-1" onclick={handleObjBack}></lightning-button></template>
+                    <lightning-button variant="brand" label="Save" onclick={handlemycalendarSave}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+    <!-- CUSTOM COLOR PICKER -->
+    <template if:true={showColorPopup}>
+        <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-icon icon-name="utility:color_swatch" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2 class="slds-text-heading_medium">Choose Custom Color</h2>
+                    <lightning-button-icon icon-name="utility:close" variant="bare-inverse" class="slds-modal__close" onclick={closeColorPopup}></lightning-button-icon>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <p class="slds-text-title_bold slds-m-bottom_x-small">Background Color</p>
+                            <div class="color-row slds-m-bottom_small">
+                                <input type="color" value={selectedColor} onchange={handleColorChange} class="color-picker"/>
+                                <lightning-input type="text" label="Hex" value={selectedColor} onchange={handleHexChange}></lightning-input>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <p class="slds-text-title_bold slds-m-bottom_x-small">Preview</p>
+                            <div class="preview-wrapper"><div class="preview-box"><strong>9am – 10am</strong><br/>1:1 with James</div></div>
+                        </div>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={closeColorPopup}></lightning-button>
+                    <lightning-button variant="brand" label="Save" onclick={saveColor}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+    <!-- DELETE CALENDAR CONFIRM -->
+    <template if:true={removeCalendar}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-icon icon-name="utility:delete" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2 class="slds-text-heading_medium">Delete Calendar?</h2>
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={closeRemoveCal}><lightning-icon icon-name="utility:close" alternative-text="Close"></lightning-icon></button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-grid slds-grid_vertical slds-gutters_small slds-align-center">
+                        <lightning-button label="Delete" variant="destructive" stretch="true" onclick={confirmRemoveCal}></lightning-button><br/>
+                        <lightning-button label="Cancel" variant="neutral" stretch="true" onclick={closeRemoveCal}></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

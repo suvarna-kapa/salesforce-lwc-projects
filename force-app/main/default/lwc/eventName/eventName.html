@@ -1,0 +1,96 @@
+<template>
+    <div class="lookup-container">
+        <label class="slds-form-element__label">{label}</label>
+        <div class="slds-form-element">
+    <div class={boxClass} onclick={handleContainerClick}>
+        <!-- LEFT: Object Picker -->
+        <div class="left-box" onclick={toggleObjectPicker} role="button">
+            <lightning-icon icon-name={selectedIcon} size="small" class="icon-box"></lightning-icon>
+            <lightning-icon icon-name="utility:down" size="x-small" class="arrow-icon"></lightning-icon>
+        </div>
+        <!-- INPUT -->
+        <input class="search-input"
+       type="text"
+       value={inputValue}
+       placeholder={placeholder}
+       onfocus={handleFocus}
+       oninput={handleSearch}/>
+        <!-- RIGHT: Clear/Search Icon -->
+        <div class="right-box" onmousedown={stopBlur} onclick={handleClearClick}>
+            <lightning-icon icon-name={clearIcon} size="x-small"></lightning-icon>
+        </div>
+    </div>
+    <!-- INLINE ERROR MESSAGE -->
+    <template if:true={errorMessage}>
+        <div class="slds-form-element__help slds-text-color_error">{errorMessage}</div>
+    </template>
+</div>
+        
+        <!-- CONTACT PILLS -->
+        <template if:true={selectedContacts.length}>
+            <div class="selection-box">
+                <template for:each={selectedContacts} for:item="rec">
+                    <span class="pill" key={rec.id}>
+                        <lightning-icon icon-name={rec.iconName} size="x-small"></lightning-icon>
+                        <span>{rec.name}</span>
+                        <button type="button" data-id={rec.id} onclick={removeContact}>✕</button>
+                    </span>
+                </template>
+            </div>
+        </template>
+        
+        <!-- OBJECT PICKER -->
+        <template if:true={showObjectPicker}>
+            <div class="picker-box">
+                <template for:each={objectOptions} for:item="opt">
+                    <p key={opt.value}
+                       class="picker-item"
+                       data-value={opt.value}
+                       onclick={handleObjectChange}>
+                        <lightning-icon icon-name={opt.icon} size="x-small"></lightning-icon>
+                        <span class="slds-m-left_small">{opt.label}</span>
+                    </p>
+                </template>
+            </div>
+        </template>
+        
+       <template if:true={showResults}>
+    <div class="results-panel">
+        <div class="results-header">
+            <lightning-icon icon-name="utility:search" size="x-small"></lightning-icon>
+            <span>Results</span>
+        </div>
+        <ul class="results-list">
+            <!-- RECORDS -->
+            <template for:each={results} for:item="rec">
+                <li key={rec.id}
+                    class="result-item"
+                    data-id={rec.id}
+                    onclick={handleSelect}>
+                    
+                    <lightning-icon icon-name={rec.iconName} size="small"></lightning-icon>
+                    <span class="slds-m-left_small">{rec.name}</span>
+                    <template if:true={rec.subtitle}>
+                        <div class="subtitle">{rec.subtitle}</div>
+                    </template>
+                </li>
+            </template>
+            <!-- + NEW CONTACT -->
+            <template if:true={showNewContactOption}>
+                <li class="result-item new-record" onclick={handleNewContact}>
+                    <lightning-icon icon-name="utility:add" size="small"></lightning-icon>
+                    <span class="slds-m-left_small"><strong>New Contact</strong></span>
+                </li>
+            </template>
+            <!-- + NEW LEAD -->
+            <template if:true={showNewLeadOption}>
+                <li class="result-item new-record" onclick={handleNewLead}>
+                    <lightning-icon icon-name="utility:add" size="small"></lightning-icon>
+                    <span class="slds-m-left_small"><strong>New Lead</strong></span>
+                </li>
+            </template>
+        </ul>
+    </div>
+</template>
+</div>
+</template>

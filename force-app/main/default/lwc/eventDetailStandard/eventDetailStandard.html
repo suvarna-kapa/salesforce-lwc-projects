@@ -1,0 +1,445 @@
+<template>
+    <div class="container" data-view-mode={isViewMode}>
+        <!-- HEADER -->
+        <div class="details-header-block">
+             <div class="details-title page-heading">Custom Detail Page</div>
+             
+            <div class="details-title">Details</div>
+            <div class="details-line"></div>
+            
+        </div>
+        <!-- EDIT MODE INFO -->
+    <template if:true={isViewMode}>
+        <!-- removed Required Information line from view mode -->
+    </template>
+    <template if:false={isViewMode}>
+        <div class="required-info">
+            <span class="required-star">*</span> = Required Information
+        </div>
+    </template>
+
+       <!-- ✅ WRAPPER CARD -->
+    <div class={detailsWrapperClass}>
+        <div class="columns">
+            <!-- LEFT COLUMN -->
+            <div class="col">
+                <!-- Assigned To Field -->
+                <div class="field-row" data-edit-mode={view.assignedTo}>
+                    <template if:true={view.assignedTo}>
+                        <label class="field-label">Assigned To</label>
+                        <div class="field-value">
+                            <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+                            <a href={ownerLink} class="link-text dotted-link" target="_blank">{ownerName}</a>
+                            <lightning-icon icon-name="utility:edit" size="xx-small"
+                                class="edit-icon"
+                                data-field="assignedTo"
+                                onclick={editField}></lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.assignedTo}>
+                        <label class="field-label required">Assigned To</label>
+                        <c-event-lookup
+                            label=""
+                            value-id={ownerId}
+                            value-name={ownerName}
+                            objects={assignedObjects}
+                            data-field="assignedTo"
+                            onrecordselect={handleLookupSelect}
+                            onsearch={handleAssignedSearch}
+                            onblur={validateLookupFreeText}>
+                        </c-event-lookup>
+                        <template if:true={errors.assignedTo}>
+                            <div class="field-error">{errors.assignedTo}</div>
+                        </template>
+                    </template>
+                </div>
+
+                <!-- Subject -->
+                <div class="field-row" data-edit-mode={view.subject}>
+                    <template if:true={view.subject}>
+                        <label class="field-label">Subject</label>
+                        <div class="field-value">
+                            {subject}
+                            <lightning-icon icon-name="utility:edit" size="xx-small"
+                                class="edit-icon"
+                                data-field="subject"
+                                onclick={editField}></lightning-icon>
+                        </div>
+                         <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.subject}>
+                        <label class="field-label required">Subject</label>
+                        <div class="subject-edit-wrapper">
+                            <div class="input-with-icon subject-container" onclick={handleSubjectContainerClick}>
+                                <input type="text" class="input-box" placeholder="Select Subject"
+                                    data-field="subject" value={temp.subject} oninput={handleSubjectSearch}/>
+                                <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
+                            </div>
+                            <template if:true={showSubjectOptions}>
+                                <ul class="subject-dropdown">
+                                    <template for:each={filteredSubjectOptions} for:item="option">
+                                        <li key={option.value} data-value={option.value} onclick={selectSubjectOption}>{option.label}</li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+                        <template if:true={errors.subject}>
+                            <div class="field-error">{errors.subject}</div>
+                        </template>
+                    </template>
+                </div>
+
+                <!-- Name Field Section -->
+                <div class="field-row" data-edit-mode={view.name}>
+                    <!-- VIEW MODE -->
+                    <template if:true={view.name}>
+                        <label class="field-label">Name</label>
+                        <div class="field-value">
+                            <template if:true={hasContacts}>
+                                <a href={nameLink} class="link-text dotted-link" target="_blank">
+                                    {firstWhoName}
+                                </a>
+                                <template if:true={hasMultipleNames}>
+                                    <span class="additional-names-count"> {formattedAdditionalCount}</span>
+                                </template>
+                            </template>
+                            <template if:false={hasContacts}>
+                                <span class="empty-value"></span>
+                            </template>
+                            <lightning-icon 
+                                icon-name="utility:edit" 
+                                size="xx-small"
+                                class="edit-icon" 
+                                data-field="name"
+                                onclick={editField}>
+                            </lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <!-- EDIT MODE -->
+                    <template if:false={view.name}>
+                        <label class="field-label"></label>
+                        <c-event-Name
+                            record-type="Contact"
+                            selected-records={temp.selectedContacts} 
+                            value-name={name}                        
+                            data-field="name"
+                            onrecordselect={handleLookupSelect}
+                            onnewname={handleNewName}
+                            onblur={validateLookupFreeText}>
+                        </c-event-Name>
+                        <template if:true={errors.name}>
+                            <div class="slds-text-color_error slds-m-top_xx-small">{errors.name}</div>
+                        </template>
+                    </template>
+                </div>
+                
+                <!-- Related To -->
+                <div class="field-row" data-edit-mode={view.relatedTo}>
+                    <template if:true={view.relatedTo}>
+                        <label class="field-label">Related To</label>
+                        <div class="field-value">
+                            <a href={relatedToLink} class="link-text dotted-link" target="_blank">{relatedTo}</a>
+                            <lightning-icon icon-name="utility:edit" size="xx-small"
+                                class="edit-icon" data-field="relatedTo"
+                                onclick={editField}></lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.relatedTo}>
+                        <c-event-Related-To
+                            object-api-name="Account"
+                            value-id={temp.relatedTo}
+                            value-name={relatedTo}
+                            data-field="relatedTo"
+                            onrecordselect={handleLookupSelect}
+                            onblur={validateLookupFreeText}>
+                        </c-event-Related-To>
+                    </template>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col">
+                <!-- Location -->
+                <div class="field-row" data-edit-mode={view.location}>
+                    <label class="field-label">Location</label>
+                    <template if:true={view.location}>
+                        <div class="field-value">
+                            {location}
+                            <lightning-icon icon-name="utility:edit" size="xx-small"
+                                class="edit-icon" data-field="location"
+                                onclick={editField}></lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.location}>
+                        <input class="input-box" data-field="location" value={temp.location} oninput={handleInput}/>
+                    </template>
+                </div>
+
+                <!-- Start -->
+                <div class="field-row"
+                     data-edit-mode={view.start}
+                     data-field="start">
+                    <label class="field-label">Start</label>
+                    <template if:true={view.start}>
+                        <div class="field-value">
+                            {startDateTime}
+                            <lightning-icon
+                                icon-name="utility:edit"
+                                size="xx-small"
+                                class="edit-icon"
+                                data-field="start"
+                                onclick={editField}>
+                            </lightning-icon>
+                        </div>
+                         <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.start}>
+                        <!-- ALL DAY -->
+                        <template if:true={temp.allDay}>
+                            <div class={startDateErrorClass}>
+                                <lightning-input
+                                    type="date"
+                                    label="Date"
+                                    required
+                                    value={temp.startDate}
+                                    onchange={handleStartDateChange}>
+                                </lightning-input>
+                            </div>
+                        </template> 
+                        <!-- DATE + TIME -->
+                        <template if:false={temp.allDay}>
+                            <div class={startErrorClass}>
+                                <lightning-input
+                                    type="date"
+                                    label="Date"
+                                    required
+                                    value={temp.startDate}
+                                    onchange={handleStartDateChange}>
+                                </lightning-input>
+                                <lightning-input
+                                    type="time"
+                                    label="Time"
+                                    required
+                                    value={temp.startTime}
+                                    onchange={handleStartTimeChange}>
+                                </lightning-input>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+
+                <!-- End -->
+                <div class="field-row"
+                     data-edit-mode={view.end}
+                     data-field="end">
+                    <label class="field-label">End</label>
+                    <template if:true={view.end}>
+                        <div class="field-value">
+                            {endDateTime}
+                            <lightning-icon
+                                icon-name="utility:edit"
+                                size="xx-small"
+                                class="edit-icon"
+                                data-field="end"
+                                onclick={editField}>
+                            </lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.end}>
+                        <!-- ALL DAY -->
+                        <template if:true={temp.allDay}>
+                            <div class={endDateErrorClass}>
+                                <lightning-input
+                                    type="date"
+                                    label="Date"
+                                    required
+                                    value={temp.endDate}
+                                    onchange={handleEndDateChange}>
+                                </lightning-input>
+                            </div>
+                        </template>
+                        <!-- DATE + TIME -->
+                        <template if:false={temp.allDay}>
+                            <div class={endErrorClass}>
+                                <lightning-input
+                                    type="date"
+                                    label="Date"
+                                    required
+                                    value={temp.endDate}
+                                    onchange={handleEndDateChange}>
+                                </lightning-input>
+                                <lightning-input
+                                    type="time"
+                                    label="Time"
+                                    required
+                                    value={temp.endTime}
+                                    onchange={handleEndTimeChange}>
+                                </lightning-input>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+
+                <!-- All Day -->
+                <div class="field-row" data-edit-mode={view.allDay}>
+                    <label class="field-label">All-Day Event</label>
+                    <template if:true={view.allDay}>
+                        <div class="field-value">
+                            <lightning-input type="checkbox" checked={temp.allDay} disabled data-field="allDay">
+                            </lightning-input>
+                            <lightning-icon icon-name="utility:edit" size="xx-small"
+                                class="edit-icon" data-field="allDay"
+                                onclick={editField}>
+                            </lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.allDay}>
+                        <lightning-input type="checkbox" checked={temp.allDay} data-field="allDay"
+                            onchange={handleCheckboxChange}>
+                        </lightning-input>
+                    </template>
+                </div>
+
+                <!-- Attendees Section -->
+                <div class="field-row">
+                    <template if:true={view.attendees}>
+                        <label class="field-label">Attendees</label>
+                        <div class="field-value">
+                            <div class="attendees-summary">
+                                {attendeesSummary}
+                            </div>
+                            <template if:true={attendeeDisplayList.length}>
+                                <div class="attendees-inline">
+                                    <template for:each={attendeeDisplayList} for:item="a">
+                                        <span key={a.id} class="attendee-item">
+                                            <lightning-icon
+                                                icon-name={a.statusIcon}
+                                                size="x-small"
+                                                class="status-icon"
+                                                title={a.statusTitle}>
+                                            </lightning-icon>
+                                            <span
+                                                class="attendee-link"
+                                                data-id={a.recordId}
+                                                onclick={handleAttendeeNavigate}>
+                                                {a.name}
+                                            </span>
+                                            <template if:true={a.isOrganizer}>
+                                                <span class="organizer-label">&nbsp;(Organizer)</span>
+                                            </template>
+                                            <template if:true={a.showComma}>
+                                                <span>,&nbsp;</span>
+                                            </template>
+                                        </span>
+                                    </template>
+                                </div>
+                            </template>
+                            <lightning-icon
+                                icon-name="utility:edit"
+                                size="xx-small"
+                                class="edit-icon"
+                                data-field="attendees"
+                                onclick={editField}>
+                            </lightning-icon>
+                        </div>
+                        <div class="divider view-divider"></div>
+                    </template>
+                    <template if:false={view.attendees}>
+                        <c-eventattendee
+                            attendees={attendeeRecords}
+                            resources={resourceRecords}
+                            is-view-mode={isViewMode}
+                            onattendeeschange={handleAttendeesChange}
+                            onresourceschange={handleResourcesChange}
+                            onattendeenavigate={handleAttendeeNavigate}>
+                        </c-eventattendee>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ AUDIT ROW — full width, two columns, BELOW main columns -->
+        <div class="columns audit-columns">
+            <!-- Created By — LEFT -->
+            <div class="col">
+                <div class="field-row audit-row">
+                    <label class="field-label">Created By</label>
+                    <div class="field-value">
+                        <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+                        <a href={createdByLink} class="link-text" target="_blank">{createdByName}</a>,
+                        <span class="plain-date">{createdByDate}</span>
+                    </div>
+                    <template if:true={isViewMode}>
+                        <div class="divider view-divider"></div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Last Modified By — RIGHT -->
+            <div class="col">
+                <div class="field-row audit-row">
+                    <label class="field-label">Last Modified By</label>
+                    <div class="field-value">
+                        <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+                        <a href={lastModifiedByLink} class="link-text" target="_blank">{lastModifiedByName}</a>,
+                        <span class="plain-date">{lastModifiedByDate}</span>
+                    </div>
+                    <template if:true={isViewMode}>
+                        <div class="divider view-divider"></div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ DESCRIPTION — full width, BELOW audit row -->
+        <div class="field-row description-full-width" data-edit-mode={view.description}>
+            <label class="field-label">Description</label>
+            <template if:true={view.description}>
+                <div class="field-value">
+                    {description}
+                    <lightning-icon icon-name="utility:edit" size="xx-small"
+                        class="edit-icon" data-field="description"
+                        onclick={editField}></lightning-icon>
+                </div>
+                <div class="divider view-divider"></div>
+            </template>
+            <template if:false={view.description}>
+                <div class="tip">Tip: Type Control + period to insert quick text.</div>
+                <textarea class="input-box" data-field="description" oninput={handleInput}>{temp.description}</textarea>
+            </template>
+        </div>
+
+        <!-- Buttons -->
+        <template if:true={showErrorBanner}>
+            <template if:true={showErrorBanner}>
+                <div class="validation-summary slds-box slds-theme_error slds-m-bottom_small">
+                    <div class="summary-title slds-text-heading_small slds-m-bottom_xx-small">
+                        Review the following fields
+                    </div>
+                    <ul class="slds-list_dotted slds-p-left_medium">
+                        <template for:each={errorFields} for:item="field">
+                            <li key={field.key}>
+                                {field.label}
+                            </li>
+                        </template>
+                    </ul>
+                    <button class="close-button" onclick={closeErrorBanner}>×</button>
+                </div>
+            </template>
+        </template>
+
+        <template if:true={showButtons}>
+            <div class="button-row">
+                <button class="slds-button slds-button_neutral" onclick={handleCancelClick}>Cancel</button>
+                <button class="slds-button slds-button_brand" onclick={handleSaveClick}>Save</button>
+            </div>
+        </template>
+    </div> 
+    </div>
+</template>

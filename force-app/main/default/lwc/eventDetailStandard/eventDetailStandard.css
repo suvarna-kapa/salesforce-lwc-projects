@@ -1,0 +1,884 @@
+/* =====================================================
+   ROOT CONTAINER
+===================================================== */
+.container {
+    padding: 30px 56px;
+    background: #ffffff;
+}
+/* Add edit/view state for container via data attribute:
+   <div class="container" data-edit-mode="true|false"> */
+/* =====================================================
+   HEADER
+===================================================== */
+.details-header-block {
+    margin-bottom: 12px;
+}
+.details-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #3e3e3c;
+}
+.details-line {
+    height: 1px;
+    background-color: #dddbda;
+    margin-top: 6px;
+}
+/* =====================================================
+   TWO COLUMN LAYOUT
+===================================================== */
+.columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 50px;
+    width: 100%;
+}
+.col {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+/* =====================================================
+   FIELD ROW
+===================================================== */
+/* =====================================================
+   LABEL
+===================================================== */
+.field-label {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #3e3e3c;
+    margin-bottom: 4px;
+    display: block;
+}
+/* Required indicator for main labels */
+.field-label.required::before {
+    content: "*";
+    color: #c23934;
+    margin-right: 4px;
+    font-weight: 700;
+}
+.sub-label.required::before {
+    content: "*";
+    color: #c23934;
+    margin-right: 4px;
+    font-weight: 700;
+}
+/* =====================================================
+   VALUE ROW
+===================================================== */
+.field-value {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: #080707;
+}
+.field-value lightning-icon {
+    margin-right: 4px;
+}
+/* =====================================================
+   EDIT ICON
+===================================================== */
+/* edit icon – Salesforce blue */
+.edit-icon {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    padding: 2px;
+    /* ✅ Correct way to color lightning-icon */
+    --slds-c-icon-color-foreground-default: #0176D3;
+}
+/* Optional: darker blue on hover */
+.edit-icon:hover {
+    --slds-c-icon-color-foreground-default: #014486;
+}
+/* =====================================================
+   LINKS
+===================================================== */
+.link-text {
+    color: #014486;
+    text-decoration: none;
+}
+.link-text:hover {
+    text-decoration: underline;
+}
+/* =====================================================
+   INPUTS
+===================================================== */
+.input-box,
+textarea {
+    width: 100%;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 0.875rem;
+    box-sizing: border-box;
+}
+textarea {
+    min-height: 90px;
+}
+/* =====================================================
+   CHECKBOX (ALL DAY EVENT)
+===================================================== */
+lightning-input[type="checkbox"] {
+    margin-top: 4px;
+}
+/* =====================================================
+   DIVIDER
+===================================================== */
+/* =====================================================
+   DIVIDER
+===================================================== */
+.divider {
+    width: 100%;
+    height: 1px;
+    background-color: #c5c9d1;
+    margin-top: 10px;
+}
+/* Hide audit row dividers in edit state */
+.container[data-edit-mode="true"] .field-row.audit-row .view-divider {
+    display: none;  /* hide in edit state */
+    margin: 0;      /* remove spacing in edit state */
+}
+/* Show Created By / Last Modified By dividers in view state */
+.container[data-edit-mode="false"] .field-row.audit-row .view-divider {
+    display: block;
+}
+/* =====================================================
+   ERROR MESSAGE
+===================================================== */
+.field-error {
+    color: #c23934;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+/* =====================================================
+   DATE / TIME TEXT
+===================================================== */
+.plain-date {
+    color: #706e6b;
+    font-size: 0.75rem;
+}
+/* =====================================================
+   BUTTONS
+===================================================== */
+.button-row {
+    display: flex;
+    justify-content: center; /* center buttons */
+    gap: 16px; /* space between buttons */
+    margin-top: 16px;
+}
+.slds-button {
+    height: 32px;
+    font-size: 0.875rem;
+    border-radius: 4px;
+}
+.slds-button_brand {
+    background-color: rgba(1, 118, 211, 1);
+    color: #ffffff;
+}
+.slds-button_brand:hover {
+    background-color: rgba(1, 118, 211, 1)
+}
+.slds-button_neutral {
+    background-color: #f3f2f2;
+    color: #3e3e3c;
+}
+.slds-button_neutral:hover {
+    background-color: #ecebea;
+}
+/* =====================================================
+   ICON ALIGNMENT
+===================================================== */
+lightning-icon {
+    flex-shrink: 0;
+}
+/* =====================================================
+   MOBILE RESPONSIVE
+===================================================== */
+@media (max-width: 768px) {
+    .columns {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+    .container {
+        padding: 12px 16px;
+    }
+}
+/* Bigger date-time like Salesforce */
+.large-date {
+    font-size: 0.875rem;
+    color: #3e3e3c;
+}
+.dotted-link {
+    text-decoration: none;
+    border-bottom: 1px dotted #706e6b;
+}
+.dotted-link:hover {
+    border-bottom-color: #014486;
+}
+/* =====================================================
+   SUBJECT EDIT MODE
+===================================================== */
+.subject-edit-wrapper {
+    position: relative;
+    width: 100%;
+}
+.subject-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+}
+.subject-container .input-box {
+    flex: 1;
+    padding: 6px 28px 6px 8px; /* correct padding */
+    font-size: 0.875rem;
+    box-sizing: border-box;
+}
+.subject-container .search-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #706e6b;
+}
+.subject-edit-wrapper .subject-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    max-height: 160px;
+    overflow-y: auto;
+    z-index: 5;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.subject-edit-wrapper .subject-dropdown li {
+    padding: 6px 10px;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.subject-edit-wrapper .subject-dropdown li:hover {
+    background-color: #f4f6f9;
+}
+/* =====================================================
+   DATE-TIME ROWS
+===================================================== */
+.date-time-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+}
+.date-box,
+.time-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.sub-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-bottom: 2px;
+    display: block;
+}
+/* TIME DROPDOWN */
+.time-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    max-height: 180px;
+    overflow-y: auto;
+    z-index: 20;
+    list-style: none;
+    padding: 0;
+    margin-top: 2px;
+}
+.time-dropdown li {
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+.time-dropdown li:hover {
+    background-color: #f4f6f9;
+}
+/* Always dotted underline for audit links */
+.field-row.audit-row .field-value .link-text {
+    border-bottom: 1px dotted #706e6b;
+    padding-bottom: 1px;
+}
+/* Keep hover behavior */
+.field-row.audit-row .field-value .link-text:hover {
+    border-bottom-color: #014486;
+}
+/* =====================================================
+   AUDIT ROW VALUE FIX (Created By / Last Modified By)
+===================================================== */
+/* Match normal field value size & color */
+.field-row.audit-row .field-value {
+    font-size: 0.875rem;
+    color: #080707;
+}
+/* Override smaller date text inside audit rows */
+.field-row.audit-row .plain-date {
+    font-size: 0.875rem;
+    color: #080707;
+}
+/* Ensure links match other values */
+.field-row.audit-row .field-value .link-text {
+    font-size: 0.875rem;
+    color: #014486;
+}
+.datetime-wrapper {
+    display: flex;
+    gap: 12px;
+}
+.datetime-wrapper lightning-input {
+    flex: 1;
+}
+/* Start & End only — edit mode */
+.field-row[data-edit-mode="false"][data-field="start"] label.field-label,
+.field-row[data-edit-mode="false"][data-field="end"] label.field-label {
+    font-weight: 600;
+}
+.error-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ea001e;
+    color: #ffffff;
+    border-radius: 4px;
+    /* 🔽 tighter vertical size */
+    padding: 6px 12px;
+    margin: 0 auto 8px;
+}
+.error-banner-text {
+    font-size: 0.7rem;
+    line-height: 1.1;
+}
+.error-banner-text strong {
+    margin-bottom: 1px;
+}
+.error-banner-text ul {
+    margin: 0;
+    padding-left: 12px;
+}
+.error-banner-text li {
+    margin: 0;
+}
+.error-banner-text a {
+    color: #ffffff;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.close-icon {
+    cursor: pointer;
+    margin-left: 8px;
+    --sds-c-icon-color-foreground-default: #ffffff;
+}
+.has-error .input-box,
+.has-error lightning-input,
+.has-error c-event-lookup,
+.has-error c-name-lookup {
+    border: 1px solid #ea001e !important;
+    border-radius: 4px;
+}
+/* Salesforce-standard error for lightning-input */
+.input-error-wrapper {
+    --slds-c-input-color-border: #ea001e;
+    --slds-c-input-shadow: 0 0 0 1px #ea001e;
+}
+.field-error {
+    color: #c23934; /* red text */
+    font-size: 0.75rem;
+    margin-top: 0.125rem;
+}
+.attendee-name {
+    margin-right: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+/* Additional names count badge */
+/* Empty value styling */
+.empty-value {
+    color: #706e6b;
+    font-style: italic;
+}
+.dotted-link {
+    text-decoration: none;
+    border-bottom: 1px dotted #706e6b;
+    padding-bottom: 1px;
+}
+.dotted-link:hover {
+    border-bottom-color: #014486;
+}
+/* Attendees View Mode Styles */
+.attendees-display {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+.attendee-view {
+    display: flex;
+    align-items: center;
+    min-height: 1.5rem;
+}
+.attendee-icon {
+    flex-shrink: 0;
+    margin-top: -2px; /* Slight vertical alignment */
+}
+.attendee-name {
+    font-size: 0.8125rem;
+    color: #080707;
+    line-height: 1.2;
+}
+.organizer-label {
+    font-size: 0.75rem;
+    color: #080707;
+    font-style: italic;
+}
+/* Fix for the field-value container to accommodate attendees */
+.field-value {
+    position: relative;
+    min-height: 2rem;
+    display: block;
+}
+.edit-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    cursor: pointer;
+    color: #706e6b;
+}
+/* Attendees styling */
+.lookup-wrapper {
+    position: relative;
+    width: 100%;
+}
+.attendee-search-input {
+    width: 100%;
+    margin-bottom: 8px;
+}
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+}
+.organizer-pill {
+    background-color: #f3f2f2;
+    border: 1px solid #dddbda;
+    color: #080707;
+    padding: 0.25rem 0.5rem;
+    border-radius: 15rem;
+    display: inline-flex;
+    align-items: center;
+}
+.organizer-pill .slds-pill__label {
+    font-weight: normal;
+}
+.results-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: white;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 2px;
+}
+.results-dropdown li {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f2f2;
+}
+.results-dropdown li:hover {
+    background-color: #f3f2f2;
+}
+.results-dropdown li:last-child {
+    border-bottom: none;
+}
+.readonly-field .organizer-pill {
+    background-color: #fff;
+    border: 1px solid #0070d2;
+    color: #0070d2;
+}
+/* Attendees summary line */
+.attendees-summary {
+    font-weight: normal !important; /* force normal weight */
+    color: #080707;
+    font-size: 0.8125rem;
+    margin-bottom: 0.75rem;
+}
+.additional-count {
+    background-color: #eef1f6;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    color: #16325c;
+    margin-left: 5px; /* ← add spacing */
+}
+/* Subject dropdown styling */
+.subject-container {
+    position: relative;
+}
+.subject-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: white;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 2px;
+}
+.subject-options li {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f2f2;
+}
+.subject-options li:hover {
+    background-color: #f3f2f2;
+}
+/* Error styling */
+.input-error-wrapper {
+    border: 1px solid #c23934;
+    border-radius: 4px;
+    padding: 8px;
+}
+/* Field styling */
+.field-label {
+    font-weight: bold;
+    color: #3e3e3c;
+}
+.readonly-field {
+    min-height: 32px;
+    padding-top: 8px;
+}
+/* AFTER — Salesforce-style MULTIPLE pills */
+.attendees-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;                  /* consistent spacing */
+    align-items: center;       /* same vertical alignment */
+}
+.attendee-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;              /* ✅ FIXED Salesforce height */
+    padding: 0 12px;           /* ✅ FIXED horizontal size */
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 16px;       /* Salesforce curve */
+    font-size: 13px;
+    line-height: 32px;         /* ✅ forces same height */
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+/* Organizer pill */
+.organizer-pill {
+    background-color: #fafffb;
+    border-color: #45c65a;
+}
+/* Checkmark icon for organizer */
+.checkmark-icon {
+    --slds-c-icon-color-foreground: #45c65a;
+}
+/* Attendee icon */
+.attendee-icon {
+    --slds-c-icon-color-foreground: #706e6b;
+}
+/* Attendee name */
+.attendee-name {
+    font-size: 0.8125rem;
+    color: #080707;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+/* Organizer label */
+/* Readonly field container */
+.readonly-field {
+    min-height: 32px;
+}
+/* Divider ONLY in view state — tightest */
+.view-divider {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: #e5e5e5;
+    margin: 0.5px 0;  /* practically touching the field value */
+}
+/* Details divider — tightest */
+.details-divider {
+    border-bottom: 1px solid #dddbda;
+    margin: 0.5px 0;  /* minimal top & bottom spacing */
+}
+/* Reduce field row vertical padding */
+.field-row {
+    padding: 2px 0; /* very compact */
+}
+.details-section {
+    padding-bottom: 0.25rem;
+}
+.details-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3e3e3c;
+    margin-bottom: 0.25rem;
+}
+.organizer-pill {
+    --slds-c-pill-color-background: #eaf5fe;
+    font-weight: 600;
+}
+.attendees-view,
+c-eventattendee {
+    position: relative;
+    overflow: visible;
+}
+.slds-dropdown {
+    left: 0 !important;
+    right: auto !important;
+    top: 100% !important;
+}
+/* Organizer attendee styling */
+.attendee-view.organizer a.dotted-link {
+    text-decoration: none !important;  /* remove underline */
+    color: #080707 !important;         /* black text */
+    font-weight: normal;
+    pointer-events: none;               /* optional: make non-clickable */
+}
+.attendee-view {
+    margin-bottom: 4px;
+}
+.attendee-pill {
+    font-size: 13px;
+    color: #0176d3;
+    text-decoration: none;
+    cursor: pointer;
+}
+.attendee-pill:hover {
+    text-decoration: underline;
+}
+.attendees-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 13px;
+}
+.attendee-item {
+    display: inline-flex;
+    align-items: center;
+}
+.status-icon {
+    margin-right: 4px;
+}
+.attendee-link {
+    color: #0176d3;
+    cursor: pointer;
+}
+.attendee-link:hover {
+    text-decoration: underline;
+}
+.organizer-label {
+    color: #080707;
+    font-size: 0.875rem;
+    margin-left: 0.25rem;
+    font-style: normal;
+}
+.status-icon {
+    margin-right: 4px;
+}
+.status-icon lightning-icon {
+    --sds-c-icon-color-foreground-default: #2e844a; /* green */
+}
+.attendee-tabs {
+    display: flex;
+    border-bottom: 1px solid #d8dde6;
+    margin-bottom: 8px;
+}
+.attendee-tabs button {
+    background: none;
+    border: none;
+    padding: 8px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #5e6c84;
+}
+.attendee-tabs button.active {
+    color: #0176d3;
+    border-bottom: 2px solid #0176d3;
+}
+/* =====================================================
+   EXTRA COMPACT VALIDATION SUMMARY (HEIGHT FIX)
+===================================================== */
+.validation-summary {
+    max-width: 520px;        /* keep your width */
+    margin: 0 auto 8px;
+    padding: 6px 10px;       /* ⬅ smaller vertical padding */
+    border-radius: 2px;
+}
+.validation-summary .summary-title {
+    font-size: 0.7rem;       /* ⬅ smaller title */
+    font-weight: 600;
+    margin-bottom: 2px;      /* ⬅ reduce space */
+    line-height: 1.1;
+}
+.validation-summary ul {
+    margin: 0;
+    padding-left: 12px;
+}
+.validation-summary li {
+    font-size: 0.7rem;       /* ⬅ smaller text */
+    line-height: 1.1;        /* ⬅ tighter lines */
+    margin: 0;               /* ⬅ no extra spacing */
+}
+/* =========================
+   VALIDATION SUMMARY (SF STYLE)
+========================= */
+.validation-summary {
+    max-width: 520px;
+    margin: 0 auto 8px;
+    padding: 6px 32px 6px 10px; 
+    border-radius: 4px;
+    position: relative;
+}
+/* Close icon — Salesforce position */
+.validation-summary .close-button {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    background: none;
+    border: none;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    color: #c23934; 
+    cursor: pointer;
+}
+.validation-summary .close-button:hover {
+    opacity: 0.8;
+}
+.page-heading {
+    text-align: center;               /* centers the heading */
+    font-size: 1.25rem;               /* adjust size as needed */
+    font-weight: 600;                 /* bold */
+    font-family: "Salesforce Sans", Arial, Helvetica, sans-serif; /* standard Salesforce font */
+    color: #3e3e3c;                   /* match label color */
+    margin-bottom: 12px;              /* spacing below the heading */
+}
+.details-wrapper {
+    background: #fff;
+    border-radius: 6px;
+    padding: 16px;
+}
+.edit-card {
+    border: 1px solid #dddbda;
+}
+.view-card {
+    border: none;
+}
+.required-info {
+    text-align: right;
+}
+.details-wrapper {
+    margin-top: 16px;
+}
+.tip {
+    color: #000000; /* black */
+}
+.required-info {
+    color: #000000; /* black text */
+}
+.required-star {
+    color: #c23934; /* Salesforce red */
+    font-weight: 700;
+}
+/* Standardize label weight in VIEW mode */
+:host([data-view-mode="true"]) .field-label {
+    font-weight: 500;        /* SLDS standard */
+    color: #080707;          /* Salesforce black */
+}
+/* =====================================================
+   EDIT MODE — FIELD SPACING (FINAL FIX)
+===================================================== */
+.container[data-view-mode="false"] .field-row {
+    margin-bottom: 24px;   /* space between fields */
+    padding-bottom: 0;     /* override compact padding */
+}
+/* Remove user icon in edit state */
+.container[data-view-mode="false"] 
+.field-row.audit-row lightning-icon {
+    display: none;
+}
+/* Make username black & remove dotted underline */
+.container[data-view-mode="false"] 
+.field-row.audit-row .link-text {
+    color: #080707;              /* Salesforce black */
+    border-bottom: none !important;
+    text-decoration: none !important;
+    cursor: default;
+    pointer-events: none;        /* optional: non-clickable */
+}
+/* =====================================================
+   ADD THESE RULES TO YOUR EXISTING CSS FILE
+   (eventDetail.css or equivalent)
+===================================================== */
+
+/* Audit row columns — same grid as .columns but for the audit row */
+.audit-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 50px;
+    width: 100%;
+    margin-top: 0; /* flush with the two-column section above */
+}
+
+/* Description — full width below audit row */
+.description-full-width {
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* Make description textarea span full width */
+.description-full-width .input-box,
+.description-full-width textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mobile: stack audit columns too */
+@media (max-width: 768px) {
+    .audit-columns {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+}

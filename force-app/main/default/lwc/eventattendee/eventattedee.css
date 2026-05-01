@@ -1,0 +1,68 @@
+/* ------------------------------
+   Pill Styles
+--------------------------------*/
+/* Standard attendee pill */
+.standard-attendee {
+    background-color: #f4f6f9;
+    border-radius: 0.25rem;
+    padding: 0 0.25rem;
+}
+/* Organizer pill */
+.organizer-pill {
+    background-color: #ecebea;
+    color: #16325c;
+    font-weight: 600;
+}
+/* ------------------------------
+   Search Results Dropdown
+--------------------------------*/
+.slds-dropdown {
+    position: absolute;
+    z-index: 9999;
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    max-height: 300px;
+    overflow-y: auto;
+}
+/* Disabled item in dropdown */
+.disabled-item {
+    color: #a7a7a7;
+    cursor: not-allowed;
+    background-color: #f4f6f9;
+}
+/* Dropdown list items */
+.slds-dropdown__list li {
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+.slds-dropdown__list li:hover:not(.disabled-item) {
+    background-color: #f4f6f9;
+}
+/* Media alignment in dropdown */
+.slds-media_center {
+    align-items: center;
+}
+.slds-m-right_small {
+    margin-right: 0.5rem;
+}
+/* Lookup container spacing */
+.lookup-container {
+    position: relative;
+}
+/* Pill row spacing */
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+/* Search input spacing */
+.search-input {
+    width: 100%;
+}
+/* Tabs margin */
+.attendee-tabs {
+    margin-bottom: 0.5rem;
+}

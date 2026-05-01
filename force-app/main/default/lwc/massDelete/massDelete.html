@@ -1,0 +1,445 @@
+<template>
+    <div>
+
+        <!-- ══════════════════════════════════════
+             TOOLBAR
+        ══════════════════════════════════════ -->
+        <div class="md-toolbar">
+            <lightning-button
+                label="Query History"
+                icon-name="utility:clock"
+                onclick={toggleHistory}>
+            </lightning-button>
+            <lightning-button
+                label="Saved Queries"
+                icon-name="utility:bookmark"
+                onclick={openSavedQueries}>
+            </lightning-button>
+            <lightning-button
+                label="Save Query"
+                icon-name="utility:save"
+                onclick={saveQuery}>
+            </lightning-button>
+            <span class="md-toolbar-sep"></span>
+            <template if:true={showTable}>
+                <lightning-button
+                    label="Copy CSV"
+                    icon-name="utility:copy"
+                    onclick={handleCopyCSV}>
+                </lightning-button>
+                <lightning-button
+                    label="Download CSV"
+                    icon-name="utility:download"
+                    onclick={handleDownloadCSV}>
+                </lightning-button>
+                <lightning-button
+                    label="Download Excel"
+                    icon-name="utility:spreadsheet"
+                    onclick={handleDownloadExcel}>
+                </lightning-button>
+            </template>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             TOP: Two Fetch Panels
+        ══════════════════════════════════════ -->
+        <div class="md-panels">
+
+            <!-- LEFT — Fetch via SOQL -->
+            <div class="md-panel">
+                <p class="md-panel-title">Fetch via SOQL</p>
+                <div class="slds-form-element">
+                    <label class="slds-form-element__label">SOQL Query</label>
+                    <div class="slds-form-element__control textarea-wrapper">
+                        <textarea
+                            class="slds-textarea md-textarea"
+                            placeholder="SELECT Id, Name FROM Account WHERE Rating = 'Warm'"
+                            onchange={handleSoqlChange}
+                            onkeyup={handleSoqlKeyup}>
+                        </textarea>
+                        <template if:true={showSuggestions}>
+                            <div class="md-suggestions">
+                                <ul class="md-suggestions-list">
+                                    <template for:each={suggestions} for:item="s">
+                                        <li key={s} class="md-suggestion-item"
+                                            data-value={s}
+                                            onclick={selectSuggestion}>
+                                            {s}
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                    </div>
+                    <p class="md-hint">Must include Id. Up to 10,000 records.</p>
+                </div>
+                <div class="md-panel-footer">
+                    <lightning-button
+                        label="Fetch Records"
+                        variant="brand"
+                        icon-name="utility:search"
+                        onclick={handleFetchViaSoql}>
+                    </lightning-button>
+                </div>
+            </div>
+
+            <!-- DIVIDER -->
+            <div class="md-divider">
+                <span class="md-divider-label">OR</span>
+            </div>
+
+            <!-- RIGHT — Preview by Object -->
+            <div class="md-panel">
+                <p class="md-panel-title">Preview by Object</p>
+                <p class="md-panel-desc">
+                    Select an object — no SOQL needed. Fetches all records of the selected object (up to 10,000).
+                </p>
+                <div class="slds-p-bottom_small">
+                    <lightning-combobox
+                        label="Select Object"
+                        value={selectedObject}
+                        placeholder="— Choose an object —"
+                        options={objectOptions}
+                        onchange={handleObjectChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="md-panel-footer">
+                    <lightning-button
+                        label="Preview Records"
+                        variant="brand"
+                        icon-name="utility:preview"
+                        onclick={handlePreviewByObject}>
+                    </lightning-button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ══════════════════════════════════════
+             OPTIONS BAR
+        ══════════════════════════════════════ -->
+        <div class="md-options-bar">
+            <div class="md-options-item">
+                <lightning-radio-group
+                    label="Delete Mode"
+                    options={deleteModeOptions}
+                    value={selectedDeleteMode}
+                    type="button"
+                    onchange={handleDeleteModeChange}>
+                </lightning-radio-group>
+            </div>
+            <div class="md-options-item">
+                <lightning-input
+                    type="toggle"
+                    label="Hard Delete (bypass Recycle Bin)"
+                    checked={isHardDelete}
+                    onchange={handleHardDeleteToggle}
+                    message-toggle-active="ON — Records permanently deleted"
+                    message-toggle-inactive="OFF — Records go to Recycle Bin">
+                </lightning-input>
+                <template if:true={isHardDelete}>
+                    <div class="md-warn-hard slds-m-top_x-small">
+                        <span>⚠</span>
+                        <span><strong>Hard Delete ON</strong> — cannot be recovered from Recycle Bin.</span>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             STATUS BAR
+        ══════════════════════════════════════ -->
+        <template if:true={hasResults}>
+            <div class="md-status-bar">
+                <label class="md-status-item md-status-total">
+                    <input type="checkbox" value="total" checked onchange={handleStatusFilter}/>
+                    ✔ {recordCount} Total
+                </label>
+                <label class="md-status-item md-status-success">
+                    <input type="checkbox" value="Success" checked onchange={handleStatusFilter}/>
+                    ✓ {successCount} Deleted
+                </label>
+                <label class="md-status-item md-status-failed">
+                    <input type="checkbox" value="Failed" checked onchange={handleStatusFilter}/>
+                    ✕ {failedCount} Failed
+                </label>
+                <span class="md-status-spacer">Total: <strong>{recordCount} records</strong></span>
+            </div>
+        </template>
+
+        <template if:false={hasResults}>
+            <template if:true={showTable}>
+                <div class="md-status-bar">
+                    <span class="md-status-item md-status-total">✔ {recordCount} records fetched</span>
+                    <span class="md-status-item md-status-warn">🗑 {checkedCount} selected for deletion</span>
+                </div>
+            </template>
+        </template>
+
+        <!-- ══════════════════════════════════════
+             TABLE
+        ══════════════════════════════════════ -->
+        <template if:true={showTable}>
+            <div class="md-table-container">
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <thead>
+                        <tr>
+                            <th class="md-cb-col">
+                                <input type="checkbox" class="md-checkbox"
+                                    checked={allChecked} onchange={handleSelectAll}/>
+                            </th>
+                            <th class="md-sno">#</th>
+                            <template for:each={previewColumns} for:item="col">
+                                <th key={col.fieldName}>{col.label}</th>
+                            </template>
+                            <template if:true={hasResults}>
+                                <th>Status</th>
+                            </template>
+                            <template if:false={hasResults}>
+                                <th>Actions</th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={displayedRows} for:item="row">
+                            <tr key={row.Id} class={row.rowClass}>
+                                <td class="md-cb-col">
+                                    <div class="md-cb-wrap">
+                                        <input type="checkbox" class="md-checkbox"
+                                            checked={row.checked}
+                                            data-id={row.Id}
+                                            onchange={handleRowCheck}/>
+                                        <template if:true={row.checked}>
+                                            <lightning-icon icon-name="utility:delete"
+                                                size="xx-small" class="md-delete-indicator"
+                                                title="Marked for deletion">
+                                            </lightning-icon>
+                                        </template>
+                                    </div>
+                                </td>
+                                <td class="md-sno">{row.serialNumber}</td>
+
+                                <template for:each={row.cells} for:item="cell">
+                                    <td key={cell.key}>
+                                        <template if:true={row.isEditing}>
+                                            <lightning-input
+                                                value={cell.value}
+                                                data-id={row.Id}
+                                                data-field={cell.fieldName}
+                                                variant="label-hidden"
+                                                onchange={handleCellEdit}>
+                                            </lightning-input>
+                                        </template>
+                                        <template if:false={row.isEditing}>
+                                            <span class="md-cell-value">{cell.value}</span>
+                                        </template>
+                                    </td>
+                                </template>
+
+                                <template if:true={hasResults}>
+                                    <td><span class={row.statusClass}>{row.status}</span></td>
+                                </template>
+
+                                <template if:false={hasResults}>
+                                    <td>
+                                        <div class="md-row-actions">
+                                            <template if:false={row.isEditing}>
+                                                <lightning-button-icon
+                                                    icon-name="utility:edit"
+                                                    variant="border-filled" size="small"
+                                                    alternative-text="Edit" title="Edit row"
+                                                    data-id={row.Id} onclick={handleEditRow}>
+                                                </lightning-button-icon>
+                                            </template>
+                                            <template if:true={row.isEditing}>
+                                                <lightning-button
+                                                    label="Save" variant="brand"
+                                                    icon-name="utility:save" size="small"
+                                                    disabled={row.isSaving}
+                                                    data-id={row.Id} onclick={handleSaveRow}
+                                                    class="md-save-btn">
+                                                </lightning-button>
+                                                <lightning-button-icon
+                                                    icon-name="utility:close"
+                                                    variant="border-filled" size="small"
+                                                    alternative-text="Cancel" title="Cancel edit"
+                                                    disabled={row.isSaving}
+                                                    data-id={row.Id} onclick={handleCancelEdit}>
+                                                </lightning-button-icon>
+                                                <template if:true={row.isSaving}>
+                                                    <lightning-spinner
+                                                        alternative-text="Saving..."
+                                                        size="x-small" class="md-save-spinner">
+                                                    </lightning-spinner>
+                                                </template>
+                                            </template>
+                                        </div>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+
+        <!-- ══════════════════════════════════════
+             ACTION BAR
+        ══════════════════════════════════════ -->
+        <div class="md-action-bar">
+            <template if:true={showTable}>
+                <lightning-button
+                    label="Clear"
+                    variant="neutral"
+                    icon-name="utility:refresh"
+                    onclick={handleClear}>
+                </lightning-button>
+                <span class="md-selected-label">{checkedCount} of {recordCount} selected</span>
+            </template>
+            <span class="md-action-spacer"></span>
+            <div class={deleteButtonWrapperClass}>
+                <lightning-button
+                    label={deleteButtonLabel}
+                    variant="destructive"
+                    icon-name="utility:delete"
+                    disabled={isDeleteDisabled}
+                    onclick={handleDeleteClick}>
+                </lightning-button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             QUERY HISTORY MODAL
+        ══════════════════════════════════════ -->
+        <template if:true={showHistory}>
+            <div class="md-modal-backdrop" onclick={toggleHistory}></div>
+            <div class="md-modal-box">
+                <div class="md-modal-header">
+                    <span class="md-modal-title">🕐 Query History</span>
+                    <lightning-button-icon icon-name="utility:close" variant="bare"
+                        size="small" alternative-text="Close" onclick={toggleHistory}>
+                    </lightning-button-icon>
+                </div>
+                <div class="md-modal-body">
+                    <template if:true={hasHistory}>
+                        <ul class="md-history-list">
+                            <template for:each={queryHistory} for:item="q" for:index="i">
+                                <li key={q.query} class="md-history-item">
+                                    <span class="md-history-num">{q.index}</span>
+                                    <span class="md-history-text"
+                                          data-query={q.query}
+                                          onclick={selectHistory}>
+                                        {q.query}
+                                    </span>
+                                    <lightning-button-icon icon-name="utility:delete"
+                                        variant="bare" size="small" alternative-text="Remove"
+                                        data-index={i} onclick={removeHistory}>
+                                    </lightning-button-icon>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template if:false={hasHistory}>
+                        <div class="md-empty-state">No query history yet</div>
+                    </template>
+                </div>
+                <div class="md-modal-footer">
+                    <lightning-button label="Clear All" variant="destructive-text"
+                        icon-name="utility:delete"
+                        disabled={isHistoryEmpty}
+                        onclick={clearHistory}>
+                    </lightning-button>
+                </div>
+            </div>
+        </template>
+
+        <!-- ══════════════════════════════════════
+             SAVED QUERIES MODAL
+        ══════════════════════════════════════ -->
+        <template if:true={showSavedQueries}>
+            <section role="dialog" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <lightning-button-icon icon-name="utility:close"
+                            alternative-text="Close" onclick={closeSavedQueries}
+                            class="slds-modal__close">
+                        </lightning-button-icon>
+                        <h2 class="slds-text-heading_medium">🔖 Saved Queries</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template if:true={hasSavedQueries}>
+                            <template for:each={savedQueries} for:item="q" for:index="index">
+                                <div key={q}
+                                     class="md-saved-query-row">
+                                    <span class="md-saved-query-text"
+                                          data-query={q}
+                                          onclick={selectSavedQuery}>
+                                        {q}
+                                    </span>
+                                    <lightning-button-icon icon-name="utility:delete"
+                                        alternative-text="Delete" size="small"
+                                        variant="border-filled"
+                                        data-index={index} onclick={deleteSavedQuery}>
+                                    </lightning-button-icon>
+                                </div>
+                            </template>
+                        </template>
+                        <template if:false={hasSavedQueries}>
+                            <div class="md-empty-state">No saved queries yet</div>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Close" onclick={closeSavedQueries}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- ══════════════════════════════════════
+             CONFIRM DELETE MODAL
+        ══════════════════════════════════════ -->
+        <template if:true={showConfirmModal}>
+            <section role="dialog" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header slds-theme_error">
+                        <h2 class="slds-text-heading_medium" style="color:white">
+                            ⚠ Confirm Deletion
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <p class="md-confirm-msg">
+                            You are about to delete <strong>{checkedCount}</strong> selected record(s).
+                        </p>
+                        <template if:true={isHardDelete}>
+                            <div class="md-warn-hard slds-m-top_small">
+                                <span>⚠</span>
+                                <span>Hard Delete is <strong>ON</strong> — permanently deleted, cannot be recovered.</span>
+                            </div>
+                        </template>
+                        <template if:false={isHardDelete}>
+                            <p class="md-confirm-sub">Records will be moved to the Recycle Bin and can be restored.</p>
+                        </template>
+                        <div class="md-confirm-input slds-m-top_medium">
+                            <lightning-input
+                                label="Type DELETE to confirm"
+                                placeholder="DELETE"
+                                value={confirmText}
+                                onchange={handleConfirmTextChange}>
+                            </lightning-input>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeConfirmModal}></lightning-button>
+                        <lightning-button label="Yes, Delete" variant="destructive"
+                            disabled={isConfirmDisabled} onclick={executeDelete}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+    </div>
+</template>

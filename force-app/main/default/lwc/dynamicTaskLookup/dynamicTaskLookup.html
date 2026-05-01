@@ -1,0 +1,23 @@
+<template>
+    <div class="lookup-wrapper">
+        <lightning-input
+            type="text"
+            placeholder={placeholder}
+            value={searchTerm}
+            onchange={handleSearch}
+            onfocus={handleFocus}
+            onclick={handleClick}>
+        </lightning-input>
+        
+        <template if:true={showResults}>
+            <ul class="results-list">
+                <template for:each={results} for:item="rec">
+                    <li key={rec.Id} class="result-item" data-id={rec.Id} onclick={handleSelect}>
+                        <lightning-icon icon-name={rec.iconName} size="small"></lightning-icon>
+                        <span class="slds-m-left_small">{rec.Name}</span>
+                    </li>
+                </template>
+            </ul>
+        </template>
+    </div>
+</template>

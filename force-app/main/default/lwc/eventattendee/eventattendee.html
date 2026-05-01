@@ -1,0 +1,118 @@
+<template>
+    <div class="lookup-container" onclick={stopPropagation}>
+        <!-- Header -->
+        <div class="slds-text-title_bold slds-m-bottom_x-small">
+            Attendees
+        </div>
+        <!-- View mode -->
+        <template if:true={isViewMode}>
+            <div class="lookup-input-container slds-m-top_x-small">
+                <div class="pill-row">
+                    <template for:each={attendeeList} for:item="a">
+                        <lightning-pill
+                            key={a.id}
+                            label={a.displayLabel}
+                            title={a.title}
+                            class={a.cssClass}
+                            name={a.id}
+                            disabled>
+                            <lightning-icon
+                                icon-name={a.iconName}
+                                size="x-small"
+                                slot="media">
+                            </lightning-icon>
+                        </lightning-pill>
+                    </template>
+                </div>
+            </div>
+        </template>
+        <!-- Edit mode -->
+        <template if:false={isViewMode}>
+            <!-- Tabs -->
+            <lightning-tabset
+                active-tab-value={activeTab}
+                onactive={handleTabChange}
+                class="attendee-tabs">
+                <lightning-tab label="People" value="People"></lightning-tab>
+                <lightning-tab label="Resources" value="Resources"></lightning-tab>
+            </lightning-tabset>
+            <!-- Search + Pills -->
+            <div class="lookup-input-container slds-m-top_x-small">
+                <!-- Search input -->
+                <lightning-input
+                    class="search-input"
+                    type="search"
+                    value={searchKey}
+                    placeholder={placeholder}
+                    onchange={handleSearch}
+                    variant="label-hidden">
+                </lightning-input>
+                <!-- Selected Attendees -->
+                <template if:true={attendeeList.length}>
+                    <div class="pill-row">
+                        <template for:each={attendeeList} for:item="a">
+                            <!-- Organizer (disabled) -->
+                            <template if:true={a.disabled}>
+                                <lightning-pill
+                                    key={a.id}
+                                    label={a.displayLabel}
+                                    title={a.title}
+                                    class="organizer-pill"
+                                    name={a.id}
+                                    disabled>
+                                    <lightning-icon
+                                        icon-name={a.iconName}
+                                        size="x-small"
+                                        slot="media">
+                                    </lightning-icon>
+                                </lightning-pill>
+                            </template>
+                            <!-- Normal (removable) -->
+                            <template if:false={a.disabled}>
+                                <lightning-pill
+                                    key={a.id}
+                                    label={a.displayLabel}
+                                    title={a.title}
+                                    class={a.cssClass}
+                                    name={a.id}
+                                    onremove={handleRemove}>
+                                    <lightning-icon
+                                        icon-name={a.iconName}
+                                        size="x-small"
+                                        slot="media">
+                                    </lightning-icon>
+                                </lightning-pill>
+                            </template>
+                        </template>
+                    </div>
+                </template>
+            </div>
+            <!-- Search Results Dropdown -->
+            <template if:true={showResults}>
+                <div class="slds-dropdown slds-dropdown_fluid slds-dropdown_length-with-icon-10">
+                    <ul class="slds-dropdown__list" role="menu">
+                        <template for:each={computedResults} for:item="rec">
+                            <li
+                                key={rec.id}
+                                class={rec.itemClass}
+                                role="menuitem"
+                                data-id={rec.id}
+                                onclick={selectRecord}>
+                                <div class="slds-media slds-media_center">
+                                    <lightning-icon
+                                        icon-name={rec.icon}
+                                        size="small"
+                                        class="slds-m-right_small">
+                                    </lightning-icon>
+                                    <div class="slds-media__body">
+                                        <span class="slds-truncate">{rec.name}</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

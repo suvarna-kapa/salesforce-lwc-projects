@@ -1,0 +1,236 @@
+/* =====================================================
+   massInsert.css  —  Safe: only targets custom classes
+   Never overrides native lightning-* or slds-* styles
+   ===================================================== */
+/* ── Two-panel layout ── */
+.mi-section-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #dddbda;
+}
+/* ── Panel cards ── */
+.mi-box {
+    background: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 8px;
+    padding: 16px;
+}
+.mi-box-right {
+    background: #f3f2f2;
+    border: 1px solid #dddbda;
+    border-radius: 8px;
+    padding: 16px;
+}
+/* ── Section titles ── */
+.mi-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.mi-section-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 12px;
+    background: #0176d3;
+    border-radius: 2px;
+}
+/* ── Load button row ── */
+.mi-load-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+/* ── Status filter chips ── */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 20px;
+    border-bottom: 1px solid #dddbda;
+    background: #fafaf9;
+}
+.status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid transparent;
+}
+.status-item input[type="checkbox"] {
+    accent-color: #0176d3;
+    cursor: pointer;
+    width: 13px;
+    height: 13px;
+}
+.status-item--total   { background: #e8f4fd; color: #014486; border-color: #b3d5f0; }
+.status-item--success { background: #eaf5ea; color: #2e7d32; border-color: #a5d6a7; }
+.status-item--failed  { background: #fdecea; color: #ba1a23; border-color: #ef9a9a; }
+.status-item--process { background: #fdf3e3; color: #a16300; border-color: #ffcc80; }
+.mi-total-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: #706e6b;
+}
+.mi-total-count strong {
+    color: #181818;
+    font-weight: 700;
+}
+/* ── Table container ── */
+.table-container {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 55vh;
+    border-top: 1px solid #dddbda;
+    width: 100%;
+}
+/* ── Table base ── */
+table {
+    min-width: 900px;
+}
+/* ── Table header ── */
+thead th {
+    position: sticky;
+    top: 0;
+    background: #f3f2f2;
+    z-index: 2;
+}
+/* ── Serial number ── */
+.mi-sno {
+    color: #706e6b;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 36px !important;
+    width: 36px;
+}
+/* ── Status text badges ── */
+.slds-text-color_success {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #eaf5ea;
+    color: #2e7d32;
+}
+.slds-text-color_error {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #fdecea;
+    color: #ba1a23;
+}
+/* ── Record Id link ── */
+.mi-record-link {
+    color: #0176d3;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    text-decoration: none;
+}
+.mi-record-link:hover {
+    text-decoration: underline;
+}
+/* ── Row actions ── */
+.mi-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+/* ── Highlighted / edited cell ── */
+.green-cell {
+    background-color: #d4edda !important;
+}
+/* ── Action bar ── */
+.mi-action-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid #dddbda;
+    background: #fafaf9;
+    flex-wrap: wrap;
+}
+.mi-action-bar-spacer {
+    flex: 1;
+}
+/* ══════════════════════════
+   INSERT MODE MODAL
+   ══════════════════════════ */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 8000;
+}
+.modal-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 480px;
+    max-width: 92vw;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.20);
+    z-index: 9000;
+    overflow: hidden;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: #f4f6f9;
+    border-bottom: 1px solid #e0e0e0;
+}
+.modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #181818;
+}
+.modal-body {
+    padding: 20px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+.modal-sub {
+    font-size: 12px;
+    color: #444;
+    margin-bottom: 16px;
+}
+.modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #f4f6f9;
+}
+/* ── textarea ── */
+textarea {
+    min-height: 150px;
+    max-height: 300px;
+}
+/* ── td vertical align ── */
+td {
+    vertical-align: middle;
+}

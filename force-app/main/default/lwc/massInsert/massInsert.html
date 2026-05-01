@@ -1,0 +1,251 @@
+<template>
+    <div>
+        <!-- ── TOP: Object + Paste + Fields ── -->
+        <div class="mi-section-container">
+            <!-- LEFT — Object + Paste Data -->
+            <div class="mi-box">
+                <p class="mi-section-title">Data Source</p>
+                <div class="slds-p-bottom_small">
+                    <lightning-combobox
+                        label="Select Object"
+                        value={selectedObject}
+                        placeholder="— Choose an object —"
+                        options={objectOptions}
+                        onchange={handleObjectChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-form-element slds-m-top_small">
+                    <label class="slds-form-element__label">Paste Tab / CSV Data</label>
+                    <lightning-textarea
+                        placeholder="Paste data here"
+                        onchange={handlePasteData}>
+                    </lightning-textarea>
+                </div>
+                <div class="mi-load-btn-row slds-m-top_small">
+                    <lightning-button
+                        label="Load Data"
+                        variant="brand"
+                        icon-name="utility:download"
+                        onclick={processPastedData}>
+                    </lightning-button>
+                </div>
+            </div>
+            <!-- RIGHT — Field Selection -->
+            <div class="mi-box-right">
+                <p class="mi-section-title">Field Selection</p>
+                <lightning-input
+                    type="search"
+                    label="Search Fields"
+                    placeholder="Search field names..."
+                    onchange={handleFieldSearch}>
+                </lightning-input>
+                <div class="slds-m-top_small">
+                    <lightning-dual-listbox
+                        name="fields"
+                        label="Select Fields to Insert"
+                        source-label="Available Fields"
+                        selected-label="Selected Fields"
+                        options={filteredFieldOptions}
+                        value={selectedFields}
+                        onchange={handleFieldSelection}>
+                    </lightning-dual-listbox>
+                </div>
+            </div>
+        </div>
+        <!-- ── Status Chips ── -->
+        <template if:true={hasResults}>
+            <div class="status-filter">
+                <label class="status-item status-item--total">
+                    <input type="checkbox" value="total" checked onchange={handleStatusChange}/>
+                    ✔ {totalRecords} Queued
+                </label>
+                <label class="status-item status-item--process">
+                    <input type="checkbox" value="processing" onchange={handleStatusChange}/>
+                    ⏳ 0 Processing
+                </label>
+                <label class="status-item status-item--success">
+                    <input type="checkbox" value="Success" checked onchange={handleStatusChange}/>
+                    ✓ {successCount} Succeeded
+                </label>
+                <label class="status-item status-item--failed">
+                    <input type="checkbox" value="Failed" checked onchange={handleStatusChange}/>
+                    ✕ {failedCount} Failed
+                </label>
+                <span class="mi-total-count">
+                    Total: <strong>{totalRecords} records</strong>
+                </span>
+            </div>
+        </template>
+        <template if:false={hasResults}>
+            <div class="status-filter">
+                <span class="status-item status-item--total">
+                    ✔ {totalRecords} Queued
+                </span>
+            </div>
+        </template>
+        <!-- ── Data Table ── -->
+        <div class="table-container">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                <thead>
+                    <tr>
+                        <th class="mi-sno">#</th>
+                        <template for:each={columns} for:item="col">
+                            <th key={col.fieldName}>{col.fieldName}</th>
+                        </template>
+                        <template if:true={showResultColumns}>
+                            <th>Record Id</th>
+                            <th>Status</th>
+                        </template>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={displayedRows} for:item="row" for:index="index">
+                        <tr key={row.id}>
+                            <td class="mi-sno">{row.serialNumber}</td>
+                            <template for:each={row.cells} for:item="cell">
+                                <td key={cell.key}>
+                                    <template if:true={cell.isPicklist}>
+                                        <lightning-combobox
+                                            data-rowid={row.id}
+                                            data-field={cell.fieldName}
+                                            value={cell.value}
+                                            options={cell.picklistValues}
+                                            onchange={handleCellChange}
+                                            disabled={isReadOnly}
+                                            variant="label-hidden">
+                                        </lightning-combobox>
+                                    </template>
+                                    <template if:true={cell.isBoolean}>
+                                        <lightning-input
+                                            type="checkbox"
+                                            data-rowid={row.id}
+                                            data-field={cell.fieldName}
+                                            checked={cell.value}
+                                            onchange={handleCheckboxChange}
+                                            disabled={isReadOnly}
+                                            variant="label-hidden">
+                                        </lightning-input>
+                                    </template>
+                                    <template if:true={cell.isDate}>
+                                        <lightning-input
+                                            type="date"
+                                            data-rowid={row.id}
+                                            data-field={cell.fieldName}
+                                            value={cell.value}
+                                            onchange={handleCellChange}
+                                            disabled={isReadOnly}
+                                            variant="label-hidden">
+                                        </lightning-input>
+                                    </template>
+                                    <template if:false={cell.isPicklist}>
+                                        <template if:false={cell.isBoolean}>
+                                            <template if:false={cell.isDate}>
+                                                <lightning-input
+                                                    data-rowid={row.id}
+                                                    data-field={cell.fieldName}
+                                                    value={cell.value}
+                                                    onchange={handleCellChange}
+                                                    disabled={isReadOnly}
+                                                    variant="label-hidden">
+                                                </lightning-input>
+                                            </template>
+                                        </template>
+                                    </template>
+                                </td>
+                            </template>
+                            <template if:true={showResultColumns}>
+                                <td>
+                                    <template if:true={row.recordId}>
+                                        <a class="mi-record-link"
+                                           href="javascript:void(0);"
+                                           data-id={row.recordId}
+                                           onclick={handleNavigateToRecord}>
+                                            {row.recordId}
+                                        </a>
+                                    </template>
+                                </td>
+                                <td>
+                                    <span class={row.statusClass}>{row.status}</span>
+                                </td>
+                            </template>
+                            <td>
+                                <template if:false={isReadOnly}>
+                                    <div class="mi-row-actions">
+                                        <lightning-button
+                                            label="Duplicate"
+                                            size="small"
+                                            data-rowid={row.id}
+                                            onclick={handleDuplicateClick}>
+                                        </lightning-button>
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Delete row"
+                                            variant="border-filled"
+                                            size="small"
+                                            data-rowid={row.id}
+                                            onclick={handleDeleteRow}>
+                                        </lightning-button-icon>
+                                    </div>
+                                </template>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+        <!-- ── Action Bar ── -->
+        <div class="mi-action-bar">
+            <template if:true={showEditFailedButton}>
+                <lightning-button
+                    label="Edit Failed Records"
+                    variant="brand"
+                    icon-name="utility:edit"
+                    onclick={handleEditFailed}>
+                </lightning-button>
+            </template>
+            <template if:true={showActionButtons}>
+                <lightning-button
+                    label="Clear All"
+                    variant="destructive"
+                    onclick={handleClearAll}>
+                </lightning-button>
+                <lightning-button
+                    label="Add Row"
+                    onclick={addRow}>
+                </lightning-button>
+            </template>
+            <span class="mi-action-bar-spacer"></span>
+            <lightning-button
+                label="Insert"
+                variant="brand"
+                onclick={handleSave}
+                disabled={isInsertDisabled}>
+            </lightning-button>
+        </div>
+        <!-- ── Insert Mode Modal ── -->
+        <template if:true={showInsertModal}>
+            <section role="dialog" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium">Select Insert Mode</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-radio-group
+                            name="insertMode"
+                            label="Choose how you want to insert records"
+                            options={insertOptions}
+                            value={selectedInsertMode}
+                            onchange={handleInsertModeChange}>
+                        </lightning-radio-group>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeModal}></lightning-button>
+                        <lightning-button variant="brand" label="Proceed" onclick={confirmInsert}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

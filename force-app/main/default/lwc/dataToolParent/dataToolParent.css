@@ -1,0 +1,146 @@
+/* =====================================================
+   dataToolParent.css  —  Professional Design System
+   ===================================================== */
+
+/* ── Design Tokens ── */
+:host {
+    --dt-blue:          #0176d3;
+    --dt-blue-dark:     #014486;
+    --dt-blue-light:    #e8f4fd;
+    --dt-border:        #dddbda;
+    --dt-border-dark:   #c9c7c5;
+    --dt-bg:            #f3f2f2;
+    --dt-surface:       #fafaf9;
+    --dt-white:         #ffffff;
+    --dt-text:          #181818;
+    --dt-text-muted:    #444444;
+    --dt-text-hint:     #706e6b;
+    --dt-success:       #2e7d32;
+    --dt-success-bg:    #eaf5ea;
+    --dt-error:         #ba1a23;
+    --dt-error-bg:      #fdecea;
+    --dt-warn:          #a16300;
+    --dt-warn-bg:       #fdf3e3;
+    --dt-radius:        4px;
+    --dt-radius-lg:     8px;
+    --dt-shadow:        0 1px 4px rgba(0,0,0,0.10);
+    --dt-shadow-md:     0 4px 16px rgba(0,0,0,0.12);
+}
+
+/* ── Tool Header Bar ── */
+.tool-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--dt-white);
+    border-bottom: 2px solid var(--dt-blue);
+}
+
+.tool-header-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dt-text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tool-header-title .title-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dt-blue);
+    display: inline-block;
+}
+
+/* ── Mode Tab Switcher ── */
+.mode-tab-bar {
+    display: flex;
+    padding: 0 20px;
+    border-bottom: 2px solid var(--dt-border);
+    background: var(--dt-surface);
+    margin-bottom: 0;
+}
+
+.mode-tab {
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dt-text-hint);
+    cursor: pointer;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    background: transparent;
+    transition: color 0.15s, border-color 0.15s, background 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mode-tab:hover {
+    color: var(--dt-text-muted);
+    background: rgba(0,0,0,0.03);
+}
+
+.mode-tab.slds-is-active,
+.mode-tab[aria-selected="true"] {
+    color: var(--dt-blue);
+    border-bottom-color: var(--dt-blue);
+}
+
+/* ── Dropdown Selector ── */
+.operation-selector {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--dt-border);
+    background: var(--dt-surface);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.operation-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dt-text-hint);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+.operation-combobox {
+    min-width: 220px;
+    max-width: 320px;
+}
+
+/* ── Mode Badge (shown after selection) ── */
+.mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mode-badge-insert {
+    background: var(--dt-blue-light);
+    color: var(--dt-blue-dark);
+}
+
+.mode-badge-update {
+    background: #e8f0fe;
+    color: #3c4aa4;
+}
+
+/* ── Child Component Wrapper ── */
+.child-wrapper {
+    animation: fadeSlideIn 0.18s ease-out;
+}
+
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

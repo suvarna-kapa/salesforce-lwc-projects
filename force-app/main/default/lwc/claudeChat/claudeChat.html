@@ -1,0 +1,57 @@
+<template>
+    <div class="chat-container">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="avatar">AI</div>
+            <div class="header-info">
+                <h2>Groq AI Assistant</h2>
+                <p class="status"><span class="dot"></span> Online · Salesforce Expert</p>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="chat-area" lwc:ref="chatArea">
+            <template for:each={messages} for:item="msg">
+                <div key={msg.id} class={msg.rowClass}>
+                    <div class="msg-avatar">{msg.avatarText}</div>
+                    <div class="msg-content">
+                        <div class={msg.bubbleClass}>{msg.text}</div>
+                        <div class="time">{msg.time}</div>
+                    </div>
+                </div>
+            </template>
+            <template if:true={isLoading}>
+                <div class="msg-row ai">
+                    <div class="msg-avatar">AI</div>
+                    <div class="typing">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Quick Suggestions -->
+        <div class="suggestions">
+            <span class="chip" onclick={handleChip} data-text="Write a SOQL query">Write a SOQL query</span>
+            <span class="chip" onclick={handleChip} data-text="Explain LWC lifecycle hooks">LWC lifecycle hooks</span>
+            <span class="chip" onclick={handleChip} data-text="What is a Permission Set?">Permission Sets</span>
+            <span class="chip" onclick={handleChip} data-text="How do Flows work?">How do Flows work?</span>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-wrap">
+                <lightning-input
+                    value={userInput}
+                    onchange={handleInput}
+                    onkeydown={handleKeyDown}
+                    placeholder="Ask anything about Salesforce..."
+                    label="">
+                </lightning-input>
+            </div>
+            <button class="send-btn" onclick={sendMessage} disabled={isLoading}>
+                ➤
+            </button>
+        </div>
+    </div>
+</template>

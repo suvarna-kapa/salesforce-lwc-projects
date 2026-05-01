@@ -1,0 +1,12 @@
+<template>
+    <lightning-card title="All Support Cases" 
+                    icon-name="standard:case">
+        <div class="slds-p-around_medium">
+            <lightning-datatable
+                key-field="Id"
+                data={cases}
+                columns={columns}>
+            </lightning-datatable>
+        </div>
+    </lightning-card>
+</template>

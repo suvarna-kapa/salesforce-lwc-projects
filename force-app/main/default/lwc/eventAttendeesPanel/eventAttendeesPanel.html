@@ -1,0 +1,136 @@
+<template>
+   <section class="slds-card slds-p-around_medium" style="overflow: visible;">
+ 
+       <!-- =========================
+            HEADER
+       ========================== -->
+       <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+           <h2 class="slds-text-heading_small slds-text-title_bold">
+               Attendees
+           </h2>
+           <!-- Edit icon -->
+           <template if:false={isEditMode}>
+               <lightning-button-icon
+                   icon-name="utility:edit"
+                   variant="bare"
+                   alternative-text="Edit Attendees"
+                   onclick={handleEdit}>
+               </lightning-button-icon>
+           </template>
+       </div>
+       <!-- =========================
+            VIEW MODE
+       ========================== -->
+       <template if:false={isEditMode}>
+           <!-- Summary -->
+           <p class="slds-text-body_small slds-m-bottom_x-small">
+               Accepted or Maybe: {acceptedCount},
+               Declined: {declinedCount},
+               No Response: {noResponseCount}
+           </p>
+           <!-- Attendee list -->
+           <ul class="slds-list_horizontal slds-wrap">
+               <template for:each={attendees} for:item="att">
+                   <li key={att.relationId}
+                       class="slds-m-right_small slds-m-bottom_x-small slds-align-middle">
+                       <!-- Name -->
+                       <a href="javascript:void(0);" class="slds-truncate">
+                           {att.name}
+                       </a>
+                   </li>
+               </template>
+           </ul>
+       </template>
+       <!-- =========================
+            EDIT MODE
+       ========================== -->
+       <template if:true={isEditMode}>
+           <lightning-tabset>
+               <!-- ================= PEOPLE TAB ================= -->
+               <lightning-tab label="People">
+                   <!-- LOOKUP -->
+<div class="lookup slds-m-bottom_small">
+   <div class="slds-combobox_container">
+       <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open">
+           <!-- INPUT -->
+           <lightning-input
+               type="search"
+               label="Search People"
+               placeholder="Search People..."
+               value={searchKey}
+               onkeyup={handleSearch}>
+           </lightning-input>
+           <!-- DROPDOWN -->
+           <template if:true={showDropdown}>
+               <div class="slds-dropdown slds-dropdown_fluid slds-dropdown_length-5" role="listbox">
+                   <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                       <template for:each={searchResults} for:item="item">
+                           <li
+                               key={item.relationId}
+                               role="presentation"
+                               class="slds-listbox__item"
+                               data-id={item.relationId}
+                               data-name={item.name}
+                               onclick={handleSelect}
+                           >
+                               <div
+                                   class="slds-listbox__option slds-listbox__option_plain slds-media"
+                                   role="option"
+                               >
+                                   <span class="slds-media__body">
+                                       <span class="slds-truncate">
+                                           {item.name}
+                                       </span>
+                                   </span>
+                               </div>
+                           </li>
+                       </template>
+                   </ul>
+               </div>
+           </template>
+       </div>
+   </div>
+</div>
+                   <!-- SELECTED PEOPLE (PILLS) -->
+                   <div class="slds-m-top_small">
+                       <template for:each={selectedPeople} for:item="p">
+                           <lightning-pill
+                               key={p.id}
+                               label={p.name}
+                               name={p.id}
+                               onremove={handleRemovePerson}>
+                           </lightning-pill>
+                       </template>
+                   </div>
+               </lightning-tab>
+               <!-- ================= RESOURCES TAB (UI ONLY) ================= -->
+               <lightning-tab label="Resources">
+                   <lightning-input
+                       type="search"
+                       label="Search Resources"
+                       placeholder="Search Resources...">
+                   </lightning-input>
+                   <div class="slds-m-top_small">
+                       <p class="slds-text-color_weak">
+                           Resource selection UI only (logic later)
+                       </p>
+                   </div>
+               </lightning-tab>
+           </lightning-tabset>
+           <!-- ================= ACTION BUTTONS ================= -->
+           <div class="slds-m-top_medium slds-grid slds-grid_align-end">
+               <lightning-button
+                   label="Cancel"
+                   variant="neutral"
+                   onclick={handleCancel}>
+               </lightning-button>
+               <lightning-button
+                   label="Save"
+                   variant="brand"
+                   class="slds-m-left_small"
+                   onclick={handleSave}>
+               </lightning-button>
+           </div>
+       </template>
+   </section>
+</template>

@@ -1,0 +1,156 @@
+/* ROOT */
+.lookup-container {
+    position: relative;
+    width: 100%;
+}
+
+/* MAIN INPUT BOX */
+.lookup-box {
+    width: 100%;
+    min-height: 32px;                 /* SLDS input height */
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 0 8px;                   /* SLDS horizontal padding */
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.lookup-box:focus-within {
+    border-color: #1b96ff;
+    box-shadow: 0 0 2px #1b96ff;
+}
+
+.left-box {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin-right: 6px;
+    min-width: 24px; /* keeps icon centered when arrow hides */
+}
+
+
+.icon-box {
+    margin-right: 4px;
+}
+
+.arrow-icon {
+    margin-left: -2px;
+    margin-right: 4px;
+}
+
+/* INPUT */
+.search-input {
+    flex: 1;
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 0.875rem;              /* SLDS font size */
+    padding: 0;
+    background: transparent;
+}
+
+.search-input::placeholder {
+    color: #999;
+}
+
+/* RIGHT: CLEAR / SEARCH ICON */
+.right-box {
+    display: flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* OBJECT PICKER */
+.picker-box {
+    width: 140px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    background: white;
+    position: absolute;
+    z-index: 20;
+}
+
+.picker-item {
+    padding: 6px 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.picker-item:hover {
+    background: #f3f6f9;
+}
+
+/* RESULTS PANEL */
+.results-panel {
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    background: white;
+    margin-top: 4px;
+    position: absolute;
+    width: 100%;
+    z-index: 20;
+    box-sizing: border-box;
+}
+
+.results-header {
+    padding: 6px 12px;
+    font-size: 12px;
+    color: #666;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+}
+
+.results-header lightning-icon {
+    margin-right: 6px;
+}
+
+/* LIST ITEMS */
+.results-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.result-item {
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.result-item:hover {
+    background: #f3f6f9;
+}
+
+.name-line {
+    font-weight: 400;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #666;
+}
+
+/* NEW RECORD ROW */
+.new-record {
+    padding: 10px 12px;
+    border-top: 1px solid #eee;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.new-record:hover {
+    background: #f3f6f9;
+}
+
+.new-record lightning-icon {
+    margin-right: 6px;
+}
