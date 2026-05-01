@@ -3,7 +3,7 @@ public class ClaudeCallout {
     @AuraEnabled
     public static String sendMessage(String userMessage) {
         try {
-            String apiKey = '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';
+            String apiKey = 'YOUR_API_KEY_HERE';
             
             HttpRequest req = new HttpRequest();
             req.setEndpoint('https://api.groq.com/openai/v1/chat/completions');
